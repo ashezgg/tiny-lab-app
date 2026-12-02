@@ -1,0 +1,1317 @@
+/* Tiny Lab: one stationary screen. --u is screen pixels per pixel of the building, set from the pane size. */
+.tiny-lab {
+	--u: 1px;
+	--fs: clamp(10px, calc(var(--u) * 6.4), 16px);
+	--ink: #33241a;
+	--ink-soft: #6f5a40;
+	--ink-red: #a3311f;
+	--paper: #ecdcb4;
+	--paper-edge: #c7ae78;
+	--wood: #6f4527;
+	--wood-light: #93623a;
+	--wood-dark: #3a2314;
+	--wood-text: #f7e9cb;
+	/* Soft panels: see-through wood and paper with round corners and a blurred shadow. */
+	--paper-glass: rgba(240, 226, 190, 0.74);
+	--wood-glass: rgba(92, 57, 32, 0.74);
+	--r: clamp(6px, calc(var(--u) * 5), 10px);
+	--soft: 0 calc(var(--u) * 2) calc(var(--u) * 7) rgba(20, 12, 8, 0.3), 0 1px 2px rgba(20, 12, 8, 0.2);
+	--ease: cubic-bezier(0.2, 0.8, 0.3, 1);
+	position: relative;
+	box-sizing: border-box;
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	padding: 10px !important;
+	overflow: hidden !important;
+	background: radial-gradient(120% 80% at 70% 0%, #3b2c3c 0%, #221a26 55%, #1a1520 100%);
+	font-family: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+	color: var(--ink);
+	user-select: none;
+	-webkit-user-select: none;
+}
+.tiny-lab button { all: unset; box-sizing: border-box; cursor: pointer; }
+.tiny-lab button:focus-visible, .tiny-lab input:focus-visible { outline: 2px solid #f2cf5b; outline-offset: 2px; }
+
+.tiny-lab .tl-stage { position: relative; transform-origin: 0 0; transition: transform 0.25s ease; }
+
+.tiny-lab .tl-layer { position: absolute; inset: 0; pointer-events: none; }
+.tiny-lab .tl-layer > button { pointer-events: auto; }
+
+/* Wood and paper */
+.tiny-lab .tl-wood, .tiny-lab .tl-paper {
+	border-radius: var(--r);
+	box-shadow: var(--soft);
+	-webkit-backdrop-filter: blur(6px) saturate(1.15);
+	backdrop-filter: blur(6px) saturate(1.15);
+}
+.tiny-lab .tl-wood { background: var(--wood-glass); color: var(--wood-text); border: 1px solid rgba(255, 224, 178, 0.2); }
+.tiny-lab .tl-paper { background: var(--paper-glass); color: var(--ink); border: 1px solid rgba(58, 35, 20, 0.22); }
+
+/* Room name signs: each hangs a touch off true, and straightens when pointed at */
+.tiny-lab .tl-sign {
+	position: absolute;
+	display: flex;
+	align-items: baseline;
+	gap: calc(var(--u) * 3.5);
+	padding: calc(var(--u) * 1.6) calc(var(--u) * 5);
+	font-size: var(--fs);
+	line-height: 1.25;
+	font-weight: 700;
+	white-space: nowrap;
+	transform: rotate(var(--tilt, 0deg));
+	transform-origin: 12% 50%;
+	transition: transform 0.2s var(--ease), background-color 0.2s;
+}
+.tiny-lab.tl-zoomed .tl-sign { transform: rotate(var(--tilt, 0deg)) scale(var(--iz, 1)); transform-origin: 0 0; }
+.tiny-lab .tl-sign-pts { font-weight: 400; opacity: 0.85; font-variant-numeric: tabular-nums; }
+.tiny-lab .tl-sign-due { font-weight: 400; background: rgba(240, 226, 190, 0.92); color: var(--ink); padding: 0 calc(var(--u) * 3); border-radius: 999px; }
+.tiny-lab .tl-sign-due.tl-late { background: var(--ink-red); color: #fff3e2; }
+
+/* Name tags that follow the people. Placed with a transform from the animation loop, so moving them costs no layout. */
+.tiny-lab .tl-tag {
+	position: absolute; left: 0; top: 0;
+	display: flex; align-items: center; gap: calc(var(--u) * 2.5);
+	padding: 1px calc(var(--u) * 3.5) 1px;
+	font-size: max(10px, calc(var(--fs) * 0.86));
+	line-height: 1.3;
+	white-space: nowrap;
+	background: rgba(240, 226, 190, 0.84);
+	color: var(--ink);
+	border-radius: 999px;
+	box-shadow: 0 1px 3px rgba(20, 12, 8, 0.35);
+	will-change: transform;
+	animation: tl-fade 0.4s var(--ease);
+}
+.tiny-lab .tl-tag-name { background: #f2a51d; color: #2a1a05; font-weight: 700; padding: 0 calc(var(--u) * 3); margin-left: calc(var(--u) * -2.5); border-radius: 999px; }
+.tiny-lab .tl-tag-name:only-child { margin-right: calc(var(--u) * -2.5); }
+.tiny-lab .tl-tag-kid { font-size: max(9px, calc(var(--fs) * 0.7)); padding: 0 calc(var(--u) * 2.5); background: rgba(92, 57, 32, 0.8); color: var(--wood-text); }
+.tiny-lab .tl-tag-asleep { opacity: 0.82; }
+.tiny-lab .tl-tag-asleep:hover { opacity: 1; }
+.tiny-lab .tl-tag-asleep::before { content: "zzz · "; opacity: 0.75; }
+.tiny-lab .tl-tag-stopped { opacity: 0.8; }
+.tiny-lab .tl-tag-stopped::before { content: "stopped · "; opacity: 0.75; }
+
+
+.tiny-lab .tl-quiet { color: var(--ink-soft); font-style: italic; }
+.tiny-lab .tl-wood .tl-quiet { color: #ecd6b0; }
+
+.tiny-lab .tl-hud { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; font-size: var(--fs); }
+.tiny-lab .tl-hud > * { position: absolute; pointer-events: auto; }
+
+.tiny-lab .tl-cal { display: flex; gap: calc(var(--u) * 0.8); }
+.tiny-lab .tl-cal-week { display: flex; flex-direction: column; gap: calc(var(--u) * 0.8); }
+.tiny-lab .tl-cal-day { display: block; width: calc(var(--u) * 3.5); height: calc(var(--u) * 3.5); background: #d8c597; border-radius: 28%; }
+.tiny-lab .tl-cal-none { background: transparent; }
+.tiny-lab .tl-cal-1 { background: #b9cf80; }
+.tiny-lab .tl-cal-2 { background: #89b653; }
+.tiny-lab .tl-cal-3 { background: #56963a; }
+.tiny-lab .tl-cal-4 { background: #2e6b29; }
+.tiny-lab .tl-cal-bad { background: #b5523a; }
+
+/* Tick boxes: a soft inked square, filled when ticked */
+.tiny-lab input.tl-check {
+	appearance: none; -webkit-appearance: none;
+	flex: none; width: 1em; height: 1em; margin: 0; padding: 0;
+	border: 1.5px solid var(--ink); border-radius: 28%; background: #f6ebcc; cursor: pointer;
+	transition: background-color 0.15s, box-shadow 0.15s;
+}
+.tiny-lab input.tl-check::after { content: none; }
+.tiny-lab input.tl-check:checked { background: var(--ink); box-shadow: inset 0 0 0 2px #f6ebcc; }
+.tiny-lab input.tl-check:disabled { opacity: 0.6; }
+
+/* The list that opens from whatever was clicked, tied to it by a rope */
+.tiny-lab .tl-pop {
+	position: absolute; z-index: 5;
+	box-sizing: border-box;
+	width: max-content; min-width: 240px;
+	padding: 16px 20px 18px;
+	overflow-y: auto;
+	font-size: 14px; line-height: 1.45;
+	border-radius: 12px;
+	background: rgba(240, 226, 190, 0.84);
+	box-shadow: 0 10px 30px rgba(20, 12, 8, 0.4), 0 2px 6px rgba(20, 12, 8, 0.25);
+	-webkit-backdrop-filter: blur(10px) saturate(1.15); backdrop-filter: blur(10px) saturate(1.15);
+	transform: rotate(-0.4deg);
+	animation: tl-pop-in 0.2s var(--ease);
+	user-select: text; -webkit-user-select: text;
+}
+.tiny-lab .tl-pop.tl-wood { background: rgba(84, 52, 30, 0.86); transform: rotate(0.5deg); }
+.tiny-lab .tl-pop[hidden], .tiny-lab .tl-rope[hidden], .tiny-lab .tl-knot[hidden] { display: none; }
+.tiny-lab .tl-rope {
+	position: absolute; z-index: 4; height: 3px; margin-top: -1.5px;
+	transform-origin: 0 50%; pointer-events: none;
+	border-radius: 2px;
+	background: repeating-linear-gradient(90deg, #d2b07a 0 3px, #9a7440 3px 6px);
+	box-shadow: 0 1px 2px rgba(20, 12, 8, 0.45);
+	animation: tl-fade 0.2s var(--ease);
+}
+.tiny-lab .tl-knot {
+	position: absolute; z-index: 6; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px;
+	border-radius: 50%; pointer-events: none;
+	background: #d2b07a; border: 1.5px solid #6f4527; box-sizing: border-box;
+	box-shadow: 0 1px 2px rgba(20, 12, 8, 0.45);
+	animation: tl-fade 0.2s var(--ease);
+}
+@keyframes tl-pop-in { from { opacity: 0; transform: translateY(6px) scale(0.96); } }
+@keyframes tl-fade { from { opacity: 0; } }
+.tiny-lab .tl-pop h3 { margin: 0 32px 4px 0; font-size: 17px; line-height: 1.25; font-weight: 700; color: inherit; }
+.tiny-lab .tl-pop h4 { margin: 14px 0 3px; font-size: 13px; font-weight: 700; color: var(--ink-soft); }
+.tiny-lab .tl-pop h4.tl-urgent { color: var(--ink-red); }
+.tiny-lab .tl-pop h4.tl-goal { font-size: 15px; color: var(--ink); border-top: 1px solid rgba(58, 35, 20, 0.18); padding-top: 10px; }
+.tiny-lab .tl-pop p { margin: 0 0 6px; }
+.tiny-lab .tl-shut { position: absolute; top: 8px; right: 10px; width: 26px; height: 26px; border-radius: 50%; text-align: center; font-size: 18px; line-height: 26px; opacity: 0.7; transition: opacity 0.15s, background-color 0.15s; }
+.tiny-lab .tl-shut:hover { opacity: 1; background: rgba(20, 12, 8, 0.12); }
+
+.tiny-lab .tl-task { display: flex; align-items: baseline; gap: 10px; padding: 7px 0; border-bottom: 1px solid rgba(51, 36, 26, 0.14); cursor: pointer; }
+.tiny-lab .tl-task .tl-check { position: relative; top: 2px; }
+.tiny-lab .tl-task-name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.tiny-lab .tl-meta { margin-left: auto; font-size: 12px; color: var(--ink-soft); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.tiny-lab .tl-wood .tl-meta { color: #ecd6b0; }
+.tiny-lab .tl-late, .tiny-lab .tl-late .tl-meta { color: var(--ink-red); }
+.tiny-lab .tl-move { width: 22px; height: 20px; padding: 0; border: 0; background: transparent; color: var(--ink-soft); font-size: 12px; box-shadow: none; }
+.tiny-lab .tl-link { display: block; padding: 4px 0; text-decoration: underline; text-decoration-color: var(--paper-edge); text-underline-offset: 3px; }
+.tiny-lab .tl-link:hover { text-decoration-color: var(--ink); }
+.tiny-lab .tl-miles, .tiny-lab .tl-daylist { margin: 2px 0 6px; padding: 0; list-style: none; }
+.tiny-lab .tl-miles li { padding: 2px 0 2px 18px; position: relative; }
+.tiny-lab .tl-miles li::before { content: ''; position: absolute; left: 2px; top: 0.6em; width: 7px; height: 7px; border: 1.5px solid currentColor; border-radius: 50%; box-sizing: border-box; }
+.tiny-lab .tl-miles li.tl-done { color: var(--ink-soft); text-decoration: line-through; }
+.tiny-lab .tl-miles li.tl-done::before { background: currentColor; }
+.tiny-lab .tl-wood .tl-miles li.tl-done { color: #ecd6b0; }
+.tiny-lab .tl-daylist li { display: flex; gap: 12px; padding: 5px 0; border-bottom: 1px solid rgba(51, 36, 26, 0.14); }
+
+.tiny-lab .tl-pop .tl-cal { gap: 3px; margin: 10px 0 6px; }
+.tiny-lab .tl-pop .tl-cal-week { gap: 3px; }
+.tiny-lab .tl-pop .tl-cal-day { width: 13px; height: 13px; transition: transform 0.12s var(--ease); }
+.tiny-lab .tl-pop button.tl-cal-day:hover { transform: scale(1.25); }
+.tiny-lab .tl-pop .tl-cal-picked { outline: 2px solid var(--ink); outline-offset: 1px; }
+
+.tiny-lab .tl-agent { padding: 10px 0; border-top: 1px solid rgba(255, 224, 178, 0.18); }
+.tiny-lab .tl-agent .tl-meta { margin: 3px 0 0; }
+.tiny-lab .tl-agent .tl-kid { white-space: normal; padding-left: 12px; opacity: 0.9; }
+.tiny-lab .tl-buttons { display: flex; gap: 8px; margin-top: 10px; }
+.tiny-lab .tl-btn { padding: 5px 16px; background: rgba(240, 226, 190, 0.95); color: var(--ink); border-radius: 999px; font-size: 13px; box-shadow: 0 1px 3px rgba(20, 12, 8, 0.35); transition: background-color 0.15s, transform 0.15s var(--ease); }
+.tiny-lab .tl-btn:hover { background: #f6ebcc; transform: translateY(-1px); }
+.tiny-lab .tl-btn-go { background: #f2a51d; }
+.tiny-lab .tl-btn-go:hover { background: #f7b944; }
+
+/* A phone: everything a finger must hit is at least 44px, even where what is drawn stays small */
+.tiny-lab.tl-touch .tl-sign::after, .tiny-lab.tl-touch .tl-planner::after { content: ''; position: absolute; left: min(0px, calc((100% - 44px) / 2)); right: min(0px, calc((100% - 44px) / 2)); top: -6px; bottom: min(-6px, calc(100% - 38px)); }
+.tiny-lab.tl-touch .tl-pop { font-size: 15px; }
+.tiny-lab.tl-touch .tl-task, .tiny-lab.tl-touch .tl-link { min-height: 44px; align-items: center; }
+.tiny-lab.tl-touch .tl-link { display: flex; }
+.tiny-lab.tl-touch .tl-task .tl-check { top: 0; width: 20px; height: 20px; }
+.tiny-lab.tl-touch .tl-shut { top: 0; right: 0; width: 44px; height: 44px; line-height: 44px; font-size: 22px; }
+.tiny-lab.tl-touch .tl-move { width: 44px; height: 44px; }
+.tiny-lab.tl-touch .tl-btn { min-height: 44px; display: flex; align-items: center; }
+.tiny-lab.tl-touch .tl-pop .tl-cal-day { width: 44px; height: 44px; border-radius: 9px; }
+
+@media (prefers-reduced-motion: reduce) {
+	.tiny-lab *, .tiny-lab *::before, .tiny-lab *::after { animation: none !important; transition: none !important; }
+}
+
+.tiny-lab .tl-drop {
+	position: absolute; left: 0; top: calc(100% + 6px);
+	box-sizing: border-box; width: 330px; max-width: calc(100vw - 20px);
+	display: flex; flex-direction: column; gap: 10px;
+	padding: 14px;
+	font-size: 14px; line-height: 1.4;
+	background: rgba(45, 28, 17, 0.7);
+	-webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+	color: var(--wood-text);
+	border: 1px solid rgba(247, 233, 203, 0.3);
+	border-radius: 12px;
+	box-shadow: 0 10px 28px rgba(20, 12, 8, 0.4);
+}
+/* Shut is see-through and a little raised, so it eases in and out; visibility keeps it out of reach of taps and Tab. */
+.tiny-lab .tl-drop, .tiny-lab .tl-proj-list {
+	opacity: 0; visibility: hidden; transform: translateY(-6px) scale(0.98); transform-origin: 20% 0;
+	transition: opacity 0.2s ease-in-out, transform 0.2s ease-in-out, visibility 0s 0.2s;
+}
+.tiny-lab .tl-open > .tl-drop, .tiny-lab .tl-open > .tl-proj-list {
+	opacity: 1; visibility: visible; transform: none;
+	transition: opacity 0.2s ease-in-out, transform 0.2s ease-in-out, visibility 0s;
+}
+
+.tiny-lab .tl-ask {
+	box-sizing: border-box; width: 100%; min-width: 0; min-height: 36px; height: 36px; margin: 0; resize: none; overflow-y: hidden; display: block;
+	padding: 8px 12px; line-height: 1.4;
+	font: inherit; color: var(--ink);
+	background: rgba(246, 235, 204, 0.94);
+	border: 1px solid rgba(58, 35, 20, 0.5);
+	border-radius: 8px;
+	box-shadow: none;
+	user-select: text; -webkit-user-select: text;
+}
+.tiny-lab .tl-ask::placeholder { color: var(--ink-soft); font-style: italic; }
+.tiny-lab .tl-ask:focus { box-shadow: 0 0 0 2px rgba(242, 207, 91, 0.7); border-color: rgba(58, 35, 20, 0.5); background: #faf1d8; outline: none; }
+.tiny-lab .tl-drop-row { display: flex; gap: 8px; }
+.tiny-lab .tl-chip {
+	flex: 1 1 0; display: flex; align-items: center; justify-content: center;
+	height: 32px; padding: 0 12px;
+	font-weight: 500; white-space: nowrap;
+	background: rgba(147, 98, 58, 0.75); color: var(--wood-text);
+	border: 1px solid rgba(247, 233, 203, 0.3); border-radius: 8px;
+	transition: background-color 0.15s;
+}
+.tiny-lab .tl-chip:hover { background: rgba(170, 118, 72, 0.9); }
+
+.tiny-lab .tl-drop-quiet { font-style: italic; color: #e2c9a0; }
+
+.tiny-lab .tl-req-you, .tiny-lab .tl-askbtn-state.tl-req-you { color: #f6c453; font-style: normal; font-weight: 600; }
+
+/* Approvals in the corridor: a parchment card for each thing only you can answer. */
+.tiny-lab .tl-board {
+	left: calc(var(--u) * 396); top: calc(var(--u) * 209); width: calc(var(--u) * 300); height: calc(var(--u) * 58);
+	box-sizing: border-box;
+	display: flex; gap: calc(var(--u) * 4);
+}
+.tiny-lab .tl-board[hidden] { display: none; }
+.tiny-lab .tl-pin {
+	flex: 1 1 0; min-width: 0;
+	display: flex; gap: calc(var(--u) * 3);
+	padding: calc(var(--u) * 3) calc(var(--u) * 3) calc(var(--u) * 3) calc(var(--u) * 5);
+	background: rgba(236, 220, 180, 0.8); color: var(--ink);
+	-webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
+	border: 1px solid rgba(51, 36, 26, 0.28);
+	border-radius: 10px;
+	box-shadow: 0 2px 8px rgba(20, 12, 8, 0.28);
+}
+.tiny-lab .tl-pin-text { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; justify-content: center; line-height: 1.25; }
+.tiny-lab .tl-pin-text > * { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tiny-lab .tl-pin-text b { font-weight: 600; }
+.tiny-lab .tl-pin-text > .tl-pin-head { display: flex; gap: calc(var(--u) * 3); }
+.tiny-lab .tl-pin-head b { flex: none; }
+.tiny-lab .tl-pin-head .tl-pin-who { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.tiny-lab .tl-pin-who { color: var(--ink-soft); }
+.tiny-lab .tl-pin-ask { color: var(--ink-red); }
+.tiny-lab .tl-pin-yn { flex: none; display: flex; flex-direction: column; gap: calc(var(--u) * 2); }
+.tiny-lab .tl-yn {
+	flex: 1 1 0; display: flex; align-items: center; justify-content: center;
+	padding: 0 calc(var(--u) * 5);
+	font-weight: 500; line-height: 1;
+	background: rgba(255, 248, 228, 0.75); color: var(--ink);
+	border: 1px solid rgba(51, 36, 26, 0.3); border-radius: 7px;
+	transition: background-color 0.15s;
+}
+.tiny-lab .tl-yn-yes { background: rgba(242, 165, 29, 0.9); border-color: rgba(138, 84, 8, 0.55); }
+.tiny-lab .tl-yn-yes:hover { background: #f7b944; }
+.tiny-lab .tl-yn-no:hover { background: #fff8e4; }
+.tiny-lab .tl-yn[disabled], .tiny-lab .tl-btn[disabled] { opacity: 0.5; cursor: default; }
+.tiny-lab .tl-pin-more, .tiny-lab .tl-board-note {
+	flex: none; display: flex; align-items: center; justify-content: center;
+	padding: 0 calc(var(--u) * 4);
+	font-weight: 500; white-space: nowrap;
+	background: rgba(236, 220, 180, 0.8); color: var(--ink);
+	-webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
+	border: 1px solid rgba(51, 36, 26, 0.28); border-radius: 10px;
+	box-shadow: 0 2px 8px rgba(20, 12, 8, 0.28);
+}
+.tiny-lab .tl-board-note { display: none; }
+/* Pinned by hand, not ruled: each card sits a touch differently, with uneven corners, and lifts when pointed at. */
+.tiny-lab .tl-pin { transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out; }
+.tiny-lab .tl-pin:nth-child(odd) { transform: rotate(-0.7deg) translateY(calc(var(--u) * 0.5)); border-radius: 12px 9px 11px 8px; }
+.tiny-lab .tl-pin:nth-child(even) { transform: rotate(0.6deg) translateY(calc(var(--u) * -0.5)); border-radius: 9px 12px 8px 11px; }
+.tiny-lab .tl-pin:hover { transform: translateY(-1px); box-shadow: 0 5px 14px rgba(20, 12, 8, 0.3); }
+.tiny-lab .tl-pin-more { border-radius: 11px 8px 12px 9px; transform: rotate(-1deg); }
+
+.tiny-lab .tl-proj-list {
+	box-sizing: border-box; display: flex; flex-direction: column; gap: 1px;
+	padding: 4px;
+	background: rgba(45, 28, 17, 0.7); color: var(--wood-text);
+	-webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+	border: 1px solid rgba(247, 233, 203, 0.26);
+	border-radius: 12px 10px 13px 9px;
+	box-shadow: 0 6px 18px rgba(20, 12, 8, 0.32);
+}
+.tiny-lab .tl-proj {
+	display: flex; align-items: center; gap: 6px; min-width: 0;
+	padding: 3px 7px; text-align: left; white-space: nowrap; line-height: 1.3;
+	color: inherit; border-radius: 8px;
+	transition: background-color 0.18s ease-in-out;
+}
+.tiny-lab button.tl-proj:hover { background: rgba(247, 233, 203, 0.14); }
+.tiny-lab .tl-dot { flex: none; width: 7px; height: 7px; border-radius: 50%; background: #8fbf6a; }
+.tiny-lab .tl-dot-waiting { background: #f6c453; box-shadow: 0 0 0 2px rgba(246, 196, 83, 0.28); }
+.tiny-lab .tl-dot-stopped { background: #d7694f; }
+.tiny-lab .tl-proj-top { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.tiny-lab .tl-proj-top b { font-weight: 600; margin-right: 5px; }
+.tiny-lab .tl-proj-meta { flex: 0 1 auto; max-width: 52%; min-width: 0; display: flex; gap: 4px; font-size: 0.86em; color: #e2c9a0; }
+.tiny-lab .tl-proj-meta > span { flex: none; }
+.tiny-lab .tl-proj-meta > .tl-proj-pillar { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.tiny-lab .tl-proj-kids { color: #f6c453; }
+.tiny-lab .tl-proj-more { justify-content: center; font-style: italic; color: #e2c9a0; }
+
+@media (prefers-reduced-motion: reduce) {
+	.tiny-lab .tl-drop, .tiny-lab .tl-proj-list, .tiny-lab .tl-pin { transition: none; }
+	.tiny-lab .tl-pop.tl-soft { animation: none; }
+}
+
+/* A flag for a room where a job (and no session) is waiting: the canvas flag's colours, as blocks, so the two match. */
+.tiny-lab .tl-jobflag {
+	position: absolute; width: calc(var(--u) * 11); height: calc(var(--u) * 18);
+	background:
+		linear-gradient(#fff1d6, #fff1d6) calc(var(--u) * 5) calc(var(--u) * 2) / calc(var(--u) * 1) calc(var(--u) * 3) no-repeat,
+		linear-gradient(#e2502f, #e2502f) calc(var(--u) * 2) calc(var(--u) * 2) / calc(var(--u) * 6) calc(var(--u) * 4) no-repeat,
+		linear-gradient(#e2502f, #e2502f) calc(var(--u) * 8) calc(var(--u) * 3) / calc(var(--u) * 2) calc(var(--u) * 1) no-repeat,
+		linear-gradient(#a52a1f, #a52a1f) calc(var(--u) * 2) calc(var(--u) * 1) / calc(var(--u) * 6) calc(var(--u) * 6) no-repeat,
+		linear-gradient(#a52a1f, #a52a1f) calc(var(--u) * 8) calc(var(--u) * 2) / calc(var(--u) * 3) calc(var(--u) * 3) no-repeat,
+		linear-gradient(#4a3524, #4a3524) 0 0 / calc(var(--u) * 2) 100% no-repeat,
+		linear-gradient(#2b2030, #2b2030) 0 100% / calc(var(--u) * 4) calc(var(--u) * 1) no-repeat;
+}
+
+/* Pop-ups this file fills (approvals, tokens): parchment, but rounded and see-through. */
+.tiny-lab .tl-pop.tl-soft {
+	padding: 18px 22px 20px;
+	background: rgba(240, 226, 190, 0.74);
+	-webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+	border: 1px solid rgba(51, 36, 26, 0.28);
+	border-radius: 12px;
+	box-shadow: 0 12px 32px rgba(20, 12, 8, 0.4);
+}
+.tiny-lab .tl-pop.tl-soft { animation: tl-ease-in 0.2s ease-out; }
+@keyframes tl-ease-in { from { opacity: 0; transform: translateY(6px) scale(0.98); } }
+.tiny-lab .tl-pop.tl-soft h3 { font-weight: 600; }
+.tiny-lab .tl-pop.tl-soft h4 { font-weight: 600; margin-top: 14px; }
+.tiny-lab .tl-pop.tl-soft .tl-shut { top: 8px; right: 10px; }
+
+/* Approval cards in a pop-up, also when the pop-up is a room's wooden flag menu */
+.tiny-lab .tl-card {
+	margin-top: 12px; padding: 12px 14px 14px; max-width: 300px;
+	background: rgba(246, 235, 204, 0.86); color: var(--ink);
+	border: 1px solid rgba(51, 36, 26, 0.25); border-radius: 10px;
+	box-shadow: 0 2px 8px rgba(20, 12, 8, 0.18);
+}
+.tiny-lab .tl-pop.tl-soft .tl-card { background: rgba(255, 249, 232, 0.7); }
+.tiny-lab .tl-card-head { display: flex; align-items: baseline; gap: 10px; }
+.tiny-lab .tl-card-head b { font-weight: 600; }
+.tiny-lab .tl-card .tl-meta { color: var(--ink-soft); }
+.tiny-lab .tl-card-task { margin-top: 2px; overflow-wrap: anywhere; }
+.tiny-lab .tl-card-ask { margin-top: 6px; padding-top: 6px; border-top: 1px solid rgba(51, 36, 26, 0.18); color: var(--ink-red); overflow-wrap: anywhere; }
+.tiny-lab .tl-card .tl-buttons { margin-top: 10px; }
+.tiny-lab .tl-card .tl-btn { min-width: 56px; padding: 5px 14px; text-align: center; font-weight: 500; background: rgba(255, 248, 228, 0.8); border: 1px solid rgba(51, 36, 26, 0.3); border-radius: 8px; transition: background-color 0.15s; }
+.tiny-lab .tl-card .tl-btn:hover { background: #fff8e4; }
+.tiny-lab .tl-card .tl-btn-yes { background: rgba(242, 165, 29, 0.92); border-color: rgba(138, 84, 8, 0.55); }
+.tiny-lab .tl-card .tl-btn-yes:hover { background: #f7b944; }
+
+/* The tokens panel */
+.tiny-lab .tl-use { display: grid; grid-template-columns: 240px 270px; column-gap: 28px; }
+.tiny-lab .tl-pop.tl-soft .tl-use h4:first-child { margin-top: 8px; }
+.tiny-lab .tl-use-days { display: flex; align-items: flex-end; gap: 8px; height: 84px; margin-top: 8px; border-bottom: 1px solid rgba(51, 36, 26, 0.35); }
+.tiny-lab .tl-use-day { flex: 1 1 0; min-width: 0; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: stretch; }
+.tiny-lab .tl-use-val { font-size: 10px; line-height: 1.4; text-align: center; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.tiny-lab .tl-use-bar { display: block; flex: none; max-height: calc(100% - 14px); background: rgba(147, 98, 58, 0.8); border-radius: 5px 5px 0 0; }
+.tiny-lab .tl-use-bar[hidden] { display: none; }
+.tiny-lab .tl-use-now .tl-use-bar { background: #f2a51d; }
+.tiny-lab .tl-use-now .tl-use-val { color: var(--ink); font-weight: 600; }
+.tiny-lab .tl-use-names { display: flex; gap: 8px; margin-top: 3px; font-size: 11px; color: var(--ink-soft); text-align: center; }
+.tiny-lab .tl-use-names > span { flex: 1 1 0; }
+.tiny-lab .tl-use-row { display: flex; align-items: center; gap: 10px; padding: 3px 0; }
+.tiny-lab .tl-use-name { flex: none; width: 108px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tiny-lab .tl-use-track { flex: 1 1 0; height: 6px; background: rgba(51, 36, 26, 0.14); border-radius: 99px; overflow: hidden; }
+.tiny-lab .tl-use-track > span { display: block; height: 100%; background: rgba(147, 98, 58, 0.85); border-radius: 99px; }
+.tiny-lab .tl-use-label { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tiny-lab .tl-use-causes { margin: 2px 0 0; padding: 0; list-style: none; font-size: 12px; line-height: 1.35; color: var(--ink-soft); }
+.tiny-lab .tl-use-causes li { padding: 2px 0; overflow-wrap: anywhere; }
+
+/* ==== Design v1 ==== */
+
+/* The top bar: see-through wood, rounded and blurred. The brand, the Ask dropdown, then the token meter and the projects. */
+.tiny-lab .tl-top {
+	position: relative; z-index: 6; flex: none;
+	display: flex; align-items: center; gap: 8px;
+	min-height: 44px; padding: 6px 8px 6px 14px; box-sizing: border-box;
+	font-size: 14px; color: var(--wood-text);
+	background: rgba(45, 28, 17, 0.7);
+	-webkit-backdrop-filter: blur(10px) saturate(1.15); backdrop-filter: blur(10px) saturate(1.15);
+	border: 1px solid rgba(247, 233, 203, 0.24);
+	border-radius: 14px;
+	box-shadow: 0 6px 20px rgba(10, 6, 4, 0.35);
+}
+.tiny-lab .tl-brand { flex: none; margin-right: 6px; font-size: 17px; font-weight: 700; letter-spacing: 0.01em; }
+.tiny-lab .tl-top-gap { flex: 1 1 0; min-width: 0; }
+.tiny-lab .tl-askbtn {
+	display: flex; align-items: center; gap: 8px; box-sizing: border-box;
+	height: 32px; max-width: 340px; padding: 0 12px;
+	white-space: nowrap; font-weight: 600;
+	background: rgba(147, 98, 58, 0.55); color: var(--wood-text);
+	border: 1px solid rgba(247, 233, 203, 0.3); border-radius: 9px;
+	transition: background-color 0.15s;
+}
+.tiny-lab .tl-askbtn:hover, .tiny-lab .tl-askbtn[aria-expanded='true'] { background: rgba(170, 118, 72, 0.85); }
+.tiny-lab .tl-askbtn-name, .tiny-lab .tl-askbtn-arrow { flex: none; }
+.tiny-lab .tl-askbtn-state { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-weight: 400; font-style: italic; color: #e2c9a0; }
+.tiny-lab .tl-askbtn-state:empty { display: none; }
+.tiny-lab .tl-askbtn-arrow { width: 0; height: 0; border: 5px solid transparent; border-top-color: var(--wood-text); border-bottom-width: 0; opacity: 0.8; }
+.tiny-lab .tl-askbtn[aria-expanded='true'] .tl-askbtn-arrow { border-top-width: 0; border-bottom: 5px solid var(--wood-text); }
+.tiny-lab .tl-drop-title { margin: 0; font-size: 15px; font-weight: 600; color: var(--wood-text); }
+
+/* The chat: your asks on the right, the lab's answers on the left. */
+.tiny-lab .tl-chat { display: flex; flex-direction: column; gap: 6px; max-height: min(300px, 45vh); overflow-y: auto; padding: 2px 2px 4px; user-select: text; -webkit-user-select: text; }
+.tiny-lab .tl-bubble { max-width: 86%; padding: 6px 11px; line-height: 1.35; border-radius: 13px; overflow-wrap: anywhere; animation: tl-fade 0.2s var(--ease); }
+.tiny-lab .tl-me { align-self: flex-end; background: rgba(242, 165, 29, 0.92); color: #2a1a05; border-bottom-right-radius: 4px; }
+.tiny-lab .tl-them { align-self: flex-start; background: rgba(247, 233, 203, 0.14); color: var(--wood-text); border-bottom-left-radius: 4px; }
+
+/* The token meter */
+.tiny-lab .tl-meter {
+	flex: none; display: flex; align-items: center; gap: 7px; height: 32px; padding: 0 11px;
+	white-space: nowrap; font-variant-numeric: tabular-nums;
+	background: rgba(147, 98, 58, 0.4); color: var(--wood-text);
+	border: 1px solid rgba(247, 233, 203, 0.24); border-radius: 9px;
+	transition: background-color 0.15s;
+}
+.tiny-lab .tl-meter:hover { background: rgba(170, 118, 72, 0.75); }
+.tiny-lab .tl-meter-dial { display: block; width: 40px; height: 6px; background: rgba(20, 12, 8, 0.55); border-radius: 99px; overflow: hidden; }
+.tiny-lab .tl-meter-fill { display: block; height: 100%; background: #f2a51d; border-radius: 99px; }
+
+/* Claude projects: a pill with the count; the list drops down under it. */
+.tiny-lab .tl-projects { position: relative; flex: none; display: flex; flex-direction: column; align-items: flex-end; }
+.tiny-lab .tl-projects[hidden] { display: none; }
+.tiny-lab .tl-proj-pill {
+	position: relative; display: flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; box-sizing: border-box; white-space: nowrap;
+	background: rgba(147, 98, 58, 0.4); color: var(--wood-text);
+	border: 1px solid rgba(247, 233, 203, 0.24); border-radius: 9px;
+}
+.tiny-lab .tl-projects > .tl-proj-list { position: absolute; right: 0; top: calc(100% + 10px); width: 340px; max-width: calc(100vw - 28px); max-height: 60vh; overflow-y: auto; z-index: 7; background: rgba(45, 28, 17, 0.86); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+.tiny-lab .tl-proj { padding: 5px 8px; }
+
+/* Below the bar: the lab fills the rest; the panels float over it. */
+.tiny-lab .tl-main { position: relative; flex: 1 1 0; min-height: 0; }
+.tiny-lab .tl-box {
+	flex: none; display: flex; flex-direction: column; gap: 8px; min-height: 0;
+	padding: 12px 14px 14px; box-sizing: border-box;
+	font-size: 14px; line-height: 1.4;
+	background: rgba(240, 226, 190, 0.93); color: var(--ink);
+	border: 1px solid rgba(58, 35, 20, 0.22); border-radius: 14px;
+	box-shadow: 0 6px 20px rgba(10, 6, 4, 0.3);
+}
+.tiny-lab .tl-tasks { flex: 1 1 0; }
+.tiny-lab .tl-box-head { display: flex; align-items: center; gap: 8px; }
+.tiny-lab .tl-box h2 { margin: 0; font-size: 19px; line-height: 1.2; font-weight: 700; color: inherit; }
+.tiny-lab .tl-box-count { flex: none; padding: 0 7px; font-size: 12px; line-height: 18px; font-variant-numeric: tabular-nums; color: var(--ink-soft); background: rgba(51, 36, 26, 0.09); border-radius: 999px; }
+.tiny-lab .tl-box-head > .tl-chip-s { margin-left: auto; }
+.tiny-lab .tl-box-head > .tl-chip-s[hidden] { display: none; }
+.tiny-lab .tl-new {
+	box-sizing: border-box; width: 100%; height: 36px; margin: 0; padding: 0 12px;
+	font: inherit; color: var(--ink);
+	background: rgba(255, 249, 232, 0.85);
+	border: 1px solid rgba(58, 35, 20, 0.3); border-radius: 9px;
+	box-shadow: none;
+	user-select: text; -webkit-user-select: text;
+}
+.tiny-lab .tl-new::placeholder { color: var(--ink-soft); font-style: italic; }
+.tiny-lab .tl-new:focus { border-color: rgba(58, 35, 20, 0.55); background: #fffaf0; box-shadow: 0 0 0 2px rgba(242, 207, 91, 0.6); outline: none; }
+
+/* Every task, under its note heading. Headings fold like folders, with how many are left on the right, so the whole
+   list fits on one screen. The list scrolls; an open heading stays put while its tasks go by. */
+.tiny-lab .tl-tasklist { flex: 1 1 0; min-height: 120px; overflow-y: auto; margin: 0 -8px; padding: 0 8px 4px; overscroll-behavior: contain; }
+.tiny-lab .tl-group + .tl-group { margin-top: 2px; }
+.tiny-lab .tl-group:not(.tl-folded) { margin-bottom: 10px; }
+.tiny-lab .tl-group-sub { margin-left: 18px; }
+.tiny-lab .tl-group-head {
+	position: sticky; top: 0; z-index: 1;
+	display: flex; align-items: center; gap: 7px; padding: 5px 0 4px;
+	background: #efe1bd; border-bottom: 1px solid rgba(51, 36, 26, 0.2);
+}
+.tiny-lab .tl-group-head h3 { margin: 0; font-size: 14px; font-weight: 700; color: var(--ink); }
+.tiny-lab .tl-group-due .tl-group-head h3 { color: var(--ink-red); }
+.tiny-lab .tl-group-head > .tl-ops { margin-left: auto; }
+.tiny-lab .tl-fold { box-sizing: border-box; padding: 7px 4px 6px; cursor: pointer; user-select: none; border-radius: 6px 6px 0 0; transition: background-color 0.12s; }
+.tiny-lab .tl-folded > .tl-fold { border-bottom-color: rgba(51, 36, 26, 0.1); }
+.tiny-lab .tl-fold:hover { background: #e9d8ae; }
+.tiny-lab .tl-fold:focus-visible { outline: 2px solid #b8791a; outline-offset: -2px; }
+.tiny-lab .tl-fold h3 { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tiny-lab .tl-group-sub .tl-fold h3 { font-size: 13px; font-weight: 600; }
+.tiny-lab .tl-fold-chev { flex: none; width: 0; height: 0; margin: 0 2px 0 1px; border-left: 6px solid currentColor; border-top: 4px solid transparent; border-bottom: 4px solid transparent; opacity: 0.6; transition: transform 0.12s; }
+.tiny-lab .tl-fold[aria-expanded="true"] > .tl-fold-chev { transform: rotate(90deg); }
+.tiny-lab .tl-fold-count { margin-left: auto; min-width: 12px; text-align: center; font-weight: 700; color: var(--ink); }
+.tiny-lab .tl-fold > .tl-ops + .tl-fold-count, .tiny-lab .tl-fold > .tl-sydops-age + .tl-fold-count { margin-left: 0; }
+.tiny-lab .tl-fold-count.tl-zero { font-weight: 400; opacity: 0.45; }
+.tiny-lab .tl-group-due .tl-fold-count { color: #fff; background: var(--ink-red); }
+.tiny-lab.tl-touch .tl-fold { min-height: 44px; }
+@media (prefers-reduced-motion: reduce) { .tiny-lab .tl-fold, .tiny-lab .tl-fold-chev { transition: none; } }
+/* The task ticked last has left the list: one line on top to take it back. */
+.tiny-lab .tl-undo { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; padding: 5px 4px 5px 10px; font-size: 13px; background: rgba(51, 36, 26, 0.08); border-radius: 8px; }
+.tiny-lab .tl-undo-text { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tiny-lab .tl-undo > .tl-pick-x { margin-left: 0; }
+.tiny-lab .tl-dd-undo { flex: none; height: 22px; padding: 0 8px; }
+.tiny-lab .tl-trow { display: flex; align-items: flex-start; gap: 9px; padding: 6px 5px; border-bottom: 1px solid rgba(51, 36, 26, 0.09); border-radius: 6px; cursor: pointer; transition: background-color 0.12s; }
+.tiny-lab .tl-trow:hover { background: rgba(51, 36, 26, 0.06); }
+.tiny-lab .tl-trow .tl-check { margin-top: 0.2em; }
+.tiny-lab .tl-trow-name { flex: 1 1 0; min-width: 0; line-height: 1.35; overflow-wrap: anywhere; }
+.tiny-lab .tl-trow-meta { flex: none; max-width: 45%; padding-top: 0.1em; font-size: 12px; color: var(--ink-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+.tiny-lab .tl-late .tl-trow-meta { color: var(--ink-red); }
+.tiny-lab .tl-tlink { display: inline; color: #7a3f12; text-decoration: underline; text-decoration-color: rgba(122, 63, 18, 0.45); text-underline-offset: 2px; }
+.tiny-lab .tl-tlink:hover { text-decoration-color: currentColor; }
+
+/* Small chips: unsorted, SydOps, prices in the shop */
+.tiny-lab .tl-chip-s {
+	flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+	height: 24px; padding: 0 10px; font-size: 12px; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums;
+	background: rgba(111, 69, 39, 0.88); color: var(--wood-text);
+	border-radius: 999px; transition: background-color 0.15s, transform 0.15s var(--ease);
+}
+.tiny-lab .tl-chip-s:hover { background: rgba(147, 98, 58, 0.95); }
+.tiny-lab .tl-chip-s[disabled] { opacity: 0.4; cursor: default; }
+.tiny-lab .tl-chip-s.tl-confirm { background: #f2a51d; color: #2a1a05; transform: scale(1.04); }
+
+/* Rewards: level and today, the shop, the days, the finished projects. */
+.tiny-lab .tl-progress { display: flex; flex-direction: column; gap: 9px; }
+.tiny-lab .tl-progress > .tl-quiet { margin: -4px 0 0; font-size: 12px; }
+.tiny-lab .tl-meter-row { display: block; width: 100%; }
+.tiny-lab .tl-meter-head { display: flex; align-items: baseline; gap: 8px; }
+.tiny-lab .tl-meter-head b { font-size: 15px; }
+.tiny-lab .tl-meter-head .tl-meta { font-size: 12px; white-space: normal; text-align: right; }
+.tiny-lab .tl-track { display: block; height: 9px; margin-top: 4px; background: rgba(51, 36, 26, 0.13); border-radius: 99px; overflow: hidden; }
+.tiny-lab .tl-track-fill { display: block; height: 100%; background: #93623a; border-radius: 99px; transition: width 0.5s var(--ease); }
+.tiny-lab .tl-today-bar .tl-track-fill { background: #f2a51d; }
+.tiny-lab .tl-hit .tl-track-fill { background: #56963a; }
+.tiny-lab .tl-sub-head { display: flex; align-items: baseline; gap: 8px; margin-top: 4px; padding-top: 9px; border-top: 1px solid rgba(51, 36, 26, 0.15); }
+.tiny-lab .tl-sub-head h3 { margin: 0; font-size: 15px; font-weight: 700; color: var(--ink); }
+.tiny-lab .tl-balance { margin-left: auto; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.tiny-lab .tl-shop { display: flex; flex-direction: column; gap: 2px; }
+.tiny-lab .tl-shop > .tl-quiet { margin: 4px 0 0; font-size: 12px; }
+.tiny-lab .tl-reward { display: flex; align-items: center; gap: 10px; padding: 4px 0; }
+.tiny-lab .tl-reward-name { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tiny-lab .tl-buy { min-width: 48px; }
+.tiny-lab .tl-planner { position: relative; align-self: flex-start; padding: 7px; background: rgba(51, 36, 26, 0.06); border-radius: 9px; transition: background-color 0.15s; }
+.tiny-lab .tl-planner:hover { background: rgba(51, 36, 26, 0.12); }
+.tiny-lab .tl-planner .tl-cal, .tiny-lab .tl-planner .tl-cal-week { gap: 3px; }
+.tiny-lab .tl-planner .tl-cal-day { width: 11px; height: 11px; }
+.tiny-lab .tl-records { margin-bottom: 10px; }
+.tiny-lab .tl-rec-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.tiny-lab .tl-rec { list-style: none; margin: 0; padding: 0; font-size: 12px; }
+.tiny-lab .tl-rec-title { font-weight: 700; opacity: 0.8; margin-bottom: 2px; }
+.tiny-lab .tl-rec-row { display: flex; gap: 6px; padding: 1px 4px; border-radius: 4px; }
+.tiny-lab .tl-rec-place { width: 2.2em; opacity: 0.6; }
+.tiny-lab .tl-rec-when { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tiny-lab .tl-rec-pts { font-variant-numeric: tabular-nums; font-weight: 700; }
+.tiny-lab .tl-rec-best .tl-rec-place { color: #e0a526; opacity: 1; font-weight: 700; }
+.tiny-lab .tl-rec-now { background: rgba(242, 193, 78, 0.22); }
+.tiny-lab .tl-trophies { display: flex; flex-wrap: wrap; gap: 6px; }
+.tiny-lab .tl-trophies > .tl-sub-head { flex: 1 1 100%; }
+.tiny-lab .tl-trophy {
+	max-width: 100%; padding: 3px 10px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+	font-size: 12px; background: rgba(242, 165, 29, 0.22); border: 1px solid rgba(138, 84, 8, 0.35); border-radius: 999px;
+	transition: background-color 0.15s;
+}
+.tiny-lab .tl-trophy:hover { background: rgba(242, 165, 29, 0.4); }
+
+/* The lab: the building in a rounded frame, as big as fits. */
+.tiny-lab .tl-labarea { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 10px; }
+.tiny-lab .tl-fit { flex: 1 1 0; min-width: 0; min-height: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.tiny-lab .tl-frame { position: relative; flex: none; border-radius: 16px; overflow: hidden; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(247, 233, 203, 0.12); }
+.tiny-lab .tl-canvas { display: block; width: 100%; height: 100%; }
+
+/* Lists from whatever was clicked float over everything, and fade when shut. */
+.tiny-lab .tl-pop { z-index: 9; }
+.tiny-lab .tl-rope { z-index: 8; }
+.tiny-lab .tl-knot { z-index: 10; }
+.tiny-lab .tl-closing { opacity: 0 !important; transition: opacity 0.16s ease-out !important; pointer-events: none; }
+
+/* A phone: finger-sized targets. */
+.tiny-lab.tl-touch .tl-trow { min-height: 44px; align-items: center; }
+.tiny-lab.tl-touch .tl-trow .tl-check { margin-top: 0; width: 20px; height: 20px; }
+.tiny-lab.tl-touch .tl-chip-s { height: 34px; padding: 0 14px; font-size: 13px; }
+.tiny-lab.tl-touch .tl-new { height: 44px; font-size: 16px; }
+.tiny-lab.tl-touch .tl-meter-row, .tiny-lab.tl-touch .tl-trophy { min-height: 36px; }
+.tiny-lab.tl-touch .tl-askbtn, .tiny-lab.tl-touch .tl-meter, .tiny-lab.tl-touch .tl-proj-pill { height: 40px; }
+.tiny-lab.tl-touch .tl-ask { height: 44px; font-size: 16px; }
+.tiny-lab.tl-touch .tl-chip { height: 44px; }
+
+/* Upright phone: the bar, the lab under it, the panels over the lab. */
+.tiny-lab.tl-tall { padding: 8px !important; gap: 8px; }
+.tiny-lab.tl-tall .tl-top { padding: 5px 6px; gap: 6px; }
+.tiny-lab.tl-tall .tl-brand, .tiny-lab.tl-tall .tl-top-gap { display: none; }
+.tiny-lab.tl-tall .tl-askbtn { width: 100%; max-width: none; }
+.tiny-lab.tl-tall .tl-askbtn-arrow { margin-left: auto; }
+.tiny-lab.tl-tall .tl-meter { padding: 0 9px; }
+.tiny-lab.tl-tall .tl-meter-dial { width: 24px; }
+.tiny-lab.tl-tall .tl-meter-word, .tiny-lab.tl-tall .tl-meter-dial { display: none; }
+.tiny-lab.tl-tall .tl-proj-pill > .tl-dot:not(.tl-dot-waiting) { display: none; }
+.tiny-lab.tl-tall .tl-proj-pill { padding: 0 11px; }
+.tiny-lab.tl-tall .tl-frame { border-radius: 12px; }
+.tiny-lab.tl-tall .tl-box { padding: 10px 12px 12px; font-size: 15px; border-radius: 12px; }
+.tiny-lab.tl-tall .tl-sign { font-size: 9px; padding: 1px 5px; gap: 3px; }
+.tiny-lab.tl-tall .tl-sign-pts { display: none; }
+.tiny-lab.tl-tall .tl-tag { font-size: 9px; }
+.tiny-lab.tl-tall .tl-board { left: auto; top: auto; right: 6px; bottom: 6px; width: auto; height: auto; }
+.tiny-lab.tl-tall .tl-pin, .tiny-lab.tl-tall .tl-pin-more { display: none; }
+.tiny-lab.tl-tall .tl-board-note { display: flex; min-height: 32px; padding: 0 10px; font-size: 13px; }
+.tiny-lab.tl-tall .tl-pop.tl-soft { padding: 16px 16px 18px; }
+.tiny-lab.tl-tall .tl-use { display: block; width: 300px; max-width: 100%; }
+.tiny-lab.tl-tall .tl-pop.tl-soft .tl-use h4:first-child { margin-top: 14px; }
+.tiny-lab.tl-tall .tl-proj { flex-wrap: wrap; min-height: 44px; box-sizing: border-box; padding: 5px 10px; column-gap: 8px; row-gap: 0; }
+.tiny-lab.tl-tall .tl-proj-top { flex: 1 1 calc(100% - 20px); }
+.tiny-lab.tl-tall .tl-proj-meta { flex: 1 1 100%; max-width: none; padding-left: 15px; }
+.tiny-lab.tl-tall .tl-card { max-width: none; }
+.tiny-lab.tl-tall .tl-card .tl-btn { min-height: 44px; min-width: 76px; display: flex; align-items: center; justify-content: center; font-size: 15px; }
+
+/* Narrow: no brand. */
+@media (max-width: 760px) {
+	.tiny-lab:not(.tl-tall) .tl-brand { display: none; }
+}
+
+/* "Only me": a task you keeps for himself, so Claude never takes it. */
+.tiny-lab .tl-newrow { display: flex; gap: 6px; align-items: stretch; }
+.tiny-lab .tl-newrow .tl-new { flex: 1 1 auto; min-width: 0; }
+.tiny-lab .tl-mine { flex: none; align-self: center; font: inherit; font-size: 11px; line-height: 1; padding: 3px 7px; border-radius: 999px; border: 1px solid rgba(51, 36, 26, 0.25); background: transparent; color: rgba(51, 36, 26, 0.45); cursor: pointer; }
+.tiny-lab .tl-mine-new { font-size: 12px; padding: 0 10px; align-self: stretch; border-radius: 10px; }
+.tiny-lab .tl-mine.tl-on { background: #7a4a2a; border-color: #7a4a2a; color: #fbeccd; }
+/* "→ Claude" in the add row: add the task and hand it over in one click. */
+.tiny-lab .tl-go { flex: none; align-self: stretch; font: inherit; font-size: 12px; font-weight: 600; line-height: 1; padding: 0 10px; border-radius: 10px; border: 1px solid #b5651d; background: #d9822b; color: #fff8ea; cursor: pointer; white-space: nowrap; }
+.tiny-lab .tl-go:hover:not(:disabled) { background: #c47220; }
+.tiny-lab .tl-go:disabled { opacity: 0.4; cursor: default; }
+/* What became of that ask, on the task's row. */
+.tiny-lab .tl-asked { flex: none; font-size: 11px; line-height: 1; padding: 3px 7px; border-radius: 999px; border: 1px dashed rgba(181, 101, 29, 0.6); color: #9a5516; white-space: nowrap; }
+.tiny-lab .tl-panel .tl-asked { color: #f0c896; border-color: rgba(240, 200, 150, 0.5); }
+.tiny-lab .tl-trow .tl-mine:not(.tl-on) { opacity: 0; }
+.tiny-lab .tl-trow:hover .tl-mine, .tiny-lab .tl-trow .tl-mine:focus-visible { opacity: 1; }
+@media (hover: none) { .tiny-lab .tl-trow .tl-mine:not(.tl-on) { opacity: 0.55; } }
+
+/* ==== Full-screen lab: the tasks and the rewards drop down over it on see-through wood ==== */
+.tiny-lab .tl-tab {
+	flex: none; display: flex; align-items: center; gap: 7px; height: 32px; padding: 0 11px; box-sizing: border-box;
+	white-space: nowrap; font-weight: 600; font-variant-numeric: tabular-nums;
+	background: rgba(147, 98, 58, 0.4); color: var(--wood-text);
+	border: 1px solid rgba(247, 233, 203, 0.24); border-radius: 9px;
+	transition: background-color 0.15s;
+}
+.tiny-lab .tl-tab:hover, .tiny-lab .tl-tab[aria-expanded='true'] { background: rgba(170, 118, 72, 0.85); }
+.tiny-lab .tl-tab[aria-expanded='true'] .tl-askbtn-arrow { border-top-width: 0; border-bottom: 5px solid var(--wood-text); }
+.tiny-lab .tl-tab-count { padding: 0 7px; font-size: 12px; line-height: 18px; background: rgba(20, 12, 8, 0.4); border-radius: 999px; }
+.tiny-lab .tl-rw-pts { font-weight: 400; color: #ecd6b0; }
+.tiny-lab .tl-rw { position: relative; flex: none; }
+
+.tiny-lab .tl-panel {
+	background: rgba(45, 28, 17, 0.6); color: var(--wood-text);
+	-webkit-backdrop-filter: blur(10px) saturate(1.15); backdrop-filter: blur(10px) saturate(1.15);
+	border: 1px solid rgba(247, 233, 203, 0.24);
+	transition: opacity 0.18s var(--ease), transform 0.18s var(--ease), visibility 0.18s;
+}
+.tiny-lab .tl-tasks { position: absolute; left: 0; top: 0; z-index: 5; width: clamp(320px, 34%, 480px); max-height: 100%; }
+.tiny-lab .tl-tasks .tl-tasklist { flex: 1 1 auto; min-height: 0; }
+.tiny-lab:not(.tl-tasks-open) .tl-tasks, .tiny-lab .tl-rw:not(.tl-open) > .tl-rewards { opacity: 0; visibility: hidden; transform: translateY(-8px); pointer-events: none; }
+.tiny-lab .tl-rw > .tl-rewards { background: rgba(45, 28, 17, 0.88); position: absolute; left: 0; top: calc(100% + 10px); z-index: 7; width: 340px; max-width: calc(100vw - 28px); max-height: 75vh; overflow-y: auto; overscroll-behavior: contain; }
+
+/* Light ink on the dark glass */
+.tiny-lab .tl-panel .tl-box-count { color: #ecd6b0; background: rgba(247, 233, 203, 0.14); }
+.tiny-lab .tl-panel .tl-quiet, .tiny-lab .tl-panel .tl-meta, .tiny-lab .tl-panel .tl-trow-meta { color: #e2c9a0; }
+.tiny-lab .tl-panel .tl-late, .tiny-lab .tl-panel .tl-late .tl-trow-meta, .tiny-lab .tl-panel .tl-group-due .tl-group-head h3 { color: #ffab8f; }
+.tiny-lab .tl-panel .tl-new { color: var(--wood-text); background: rgba(20, 12, 8, 0.35); border-color: rgba(247, 233, 203, 0.28); }
+.tiny-lab .tl-panel .tl-new::placeholder { color: #d4bc94; }
+.tiny-lab .tl-panel .tl-new:focus { background: rgba(20, 12, 8, 0.5); border-color: rgba(247, 233, 203, 0.5); }
+.tiny-lab .tl-panel .tl-group-head { background: rgba(43, 27, 17, 0.92); border-bottom-color: rgba(247, 233, 203, 0.18); }
+.tiny-lab .tl-panel .tl-folded > .tl-fold { border-bottom-color: rgba(247, 233, 203, 0.1); }
+.tiny-lab .tl-panel .tl-fold:hover { background: rgba(72, 48, 30, 0.96); }
+.tiny-lab .tl-panel .tl-fold:focus-visible { outline-color: #f2c14e; }
+.tiny-lab .tl-panel .tl-fold-count { color: var(--wood-text); }
+.tiny-lab .tl-panel .tl-group-due .tl-fold-count { color: #2b1b11; background: #ffab8f; }
+.tiny-lab .tl-panel .tl-undo { color: var(--wood-text); background: rgba(247, 233, 203, 0.12); }
+.tiny-lab .tl-panel .tl-group-head h3, .tiny-lab .tl-panel .tl-sub-head h3 { color: var(--wood-text); }
+.tiny-lab .tl-panel .tl-trow { border-bottom-color: rgba(247, 233, 203, 0.08); }
+.tiny-lab .tl-panel .tl-trow:hover { background: rgba(247, 233, 203, 0.08); }
+.tiny-lab .tl-panel .tl-tlink { color: #f6c56f; text-decoration-color: rgba(246, 197, 111, 0.5); }
+.tiny-lab .tl-panel input.tl-check { border-color: #ecd6b0; background: rgba(20, 12, 8, 0.3); }
+.tiny-lab .tl-panel input.tl-check:checked { background: #f2a51d; border-color: #f2a51d; box-shadow: inset 0 0 0 2px #3a2416; }
+.tiny-lab .tl-panel .tl-mine { border-color: rgba(247, 233, 203, 0.3); color: rgba(247, 233, 203, 0.65); }
+.tiny-lab .tl-panel .tl-mine.tl-on { background: #f2a51d; border-color: #f2a51d; color: #2a1a05; }
+.tiny-lab .tl-panel .tl-track { background: rgba(247, 233, 203, 0.16); }
+.tiny-lab .tl-panel .tl-track-fill { background: #d8a46c; }
+.tiny-lab .tl-panel .tl-today-bar .tl-track-fill { background: #f2a51d; }
+.tiny-lab .tl-panel .tl-hit .tl-track-fill { background: #7cc35a; }
+.tiny-lab .tl-panel .tl-sub-head { border-top-color: rgba(247, 233, 203, 0.18); }
+.tiny-lab .tl-panel .tl-planner { background: rgba(247, 233, 203, 0.08); }
+.tiny-lab .tl-panel .tl-planner:hover { background: rgba(247, 233, 203, 0.16); }
+.tiny-lab .tl-panel .tl-trophy { color: var(--wood-text); background: rgba(242, 165, 29, 0.2); border-color: rgba(242, 165, 29, 0.45); }
+.tiny-lab .tl-rewards { display: flex; flex-direction: column; gap: 8px; }
+
+/* Upright phone: the panels span the width. */
+.tiny-lab.tl-tall .tl-tasks { right: 0; width: auto; }
+.tiny-lab.tl-tall .tl-rw { position: static; }
+.tiny-lab.tl-tall .tl-rw > .tl-rewards { left: 0; right: 0; width: auto; max-width: none; }
+.tiny-lab.tl-tall .tl-tab { padding: 0 9px; }
+.tiny-lab.tl-tall .tl-rw-pts, .tiny-lab.tl-tall .tl-tab .tl-askbtn-arrow { display: none; }
+.tiny-lab.tl-touch .tl-tab { height: 40px; }
+@media (prefers-reduced-motion: reduce) { .tiny-lab .tl-panel { transition: none; } }
+
+/* Upright phone: two rows in the bar, Ask the lab across the second. */
+.tiny-lab.tl-tall .tl-top { flex-wrap: wrap; row-gap: 6px; }
+.tiny-lab.tl-tall .tl-top-gap { display: block; }
+.tiny-lab .tl-askbtn { overflow: hidden; }
+
+/* Steps in order: what waits on earlier steps sits below, dimmed, saying what it waits on. */
+.tiny-lab .tl-trow { flex-wrap: wrap; }
+.tiny-lab .tl-after { order: 9; flex: 1 1 100%; margin: -2px 0 0 calc(1em + 9px); font-size: 12px; font-style: italic; color: #e2c9a0; overflow-wrap: anywhere; }
+.tiny-lab .tl-waiting .tl-trow-name, .tiny-lab .tl-waiting .tl-trow-meta { opacity: 0.62; }
+.tiny-lab .tl-wait-head { margin: 8px 0 2px; font-size: 11px; font-weight: 700; letter-spacing: 0.02em; color: #e2c9a0; opacity: 0.85; }
+.tiny-lab .tl-step-missing { align-items: center; border: 1px dashed rgba(247, 233, 203, 0.3); border-bottom-style: dashed; margin: 2px 0; }
+.tiny-lab .tl-step-missing .tl-trow-name { font-style: italic; }
+/* ===== App mode (obsidian://tiny-lab) =====
+   body.tiny-lab-app is set by main.ts on the window Tiny Lab has to itself:
+   the laptop's pop-out window, or the phone's main window. */
+
+/* --- Laptop pop-out: only the lab. No title strip, tabs, ribbon, status bar or view header.
+   main.ts adds .tiny-lab-winbar (full screen / move / minimise / close, bottom right) and .tiny-lab-dragzone
+   (an invisible strip along the top edge; with the top bar and the grip it drags the window, full screen or not). --- */
+body.tiny-lab-app.is-popout-window > .titlebar,
+body.tiny-lab-app.is-popout-window .workspace-tab-header-container,
+body.tiny-lab-app.is-popout-window .workspace-ribbon,
+body.tiny-lab-app.is-popout-window .status-bar,
+body.tiny-lab-app.is-popout-window .sidebar-toggle-button,
+body.tiny-lab-app.is-popout-window .workspace-leaf-resize-handle,
+body.tiny-lab-app.is-popout-window .workspace-leaf-content[data-type="tiny-lab"] > .view-header {
+	display: none !important;
+}
+
+body.tiny-lab-app.is-popout-window,
+body.tiny-lab-app.is-popout-window .workspace-split.mod-root,
+body.tiny-lab-app.is-popout-window .workspace-tabs,
+body.tiny-lab-app.is-popout-window .workspace-tab-container,
+body.tiny-lab-app.is-popout-window .workspace-leaf,
+body.tiny-lab-app.is-popout-window .workspace-leaf-content[data-type="tiny-lab"] {
+	background-color: #2d1c11;
+}
+
+/* Obsidian leaves room for its title strip; with none, the lab starts at the very top. */
+body.tiny-lab-app.is-popout-window .app-container,
+body.tiny-lab-app.is-popout-window .workspace-tab-container {
+	top: 0;
+	margin-top: 0;
+	padding-top: 0;
+}
+
+body.tiny-lab-app.is-popout-window .tiny-lab-dragzone {
+	position: fixed;
+	top: 0;
+	left: 0;
+	right: 0;
+	height: 8px;
+	z-index: 50;
+	cursor: grab;
+}
+/* The whole top bar drags the window (appwindow.ts), full screen or not; its buttons still work. */
+body.tiny-lab-app.is-popout-window .tiny-lab .tl-top { cursor: grab; }
+body.tiny-lab-app.is-popout-window .tiny-lab .tl-top button, body.tiny-lab-app.is-popout-window .tiny-lab .tl-top input { cursor: pointer; }
+body.tiny-lab-app.tiny-lab-dragging, body.tiny-lab-app.tiny-lab-dragging * { cursor: grabbing !important; user-select: none !important; }
+
+body.tiny-lab-app.is-popout-window .tiny-lab-winbar {
+	position: fixed;
+	right: 10px;
+	bottom: 10px;
+	z-index: 50;
+	display: flex;
+	gap: 4px;
+	padding: 3px;
+	border-radius: 9px;
+	background: rgba(45, 28, 17, 0.82);
+	border: 1px solid #93623a;
+	opacity: 0.4;
+	transition: opacity 120ms ease;
+}
+body.tiny-lab-app.is-popout-window .tiny-lab-winbar:hover,
+body.tiny-lab-app.is-popout-window .tiny-lab-winbar:focus-within { opacity: 1; }
+
+body.tiny-lab-app.is-popout-window .tiny-lab-winbar > button,
+body.tiny-lab-app.is-popout-window .tiny-lab-winbar > .tiny-lab-grip {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 26px;
+	height: 26px;
+	padding: 0;
+	border: 0;
+	border-radius: 6px;
+	background: transparent;
+	box-shadow: none;
+	color: #f7e9cb;
+	cursor: pointer;
+	-webkit-app-region: no-drag;
+}
+body.tiny-lab-app.is-popout-window .tiny-lab-winbar > button:hover { background: #93623a; }
+body.tiny-lab-app.is-popout-window .tiny-lab-winbar > button.mod-close:hover { background: #b3392b; }
+body.tiny-lab-app.is-popout-window .tiny-lab-winbar > .tiny-lab-grip { cursor: grab; }
+body.tiny-lab-app.is-popout-window .tiny-lab-winbar svg { width: 15px; height: 15px; }
+
+/* --- Phone: Tiny Lab fills the screen under the status bar; the bottom bar stays so you can get back to notes. --- */
+body.tiny-lab-app.is-mobile .workspace-leaf-content[data-type="tiny-lab"] > .view-header {
+	display: none;
+}
+
+body.tiny-lab-app.is-mobile .workspace > .mod-root:has(.workspace-leaf.mod-active .workspace-leaf-content[data-type="tiny-lab"]) {
+	--system-status-background: #2d1c11;
+	background-color: #2d1c11;
+}
+
+/* SydOps: what the business panel is waiting on you for. Rows open SydOps; no box to tick. */
+.tiny-lab .tl-sydops-open, .tiny-lab .tl-sydops-x { text-align: left; background: none; border: 0; box-shadow: none; cursor: pointer; font: inherit; color: inherit; height: auto; padding: 0; }
+.tiny-lab .tl-sydops-open { flex: 1; min-width: 0; }
+.tiny-lab .tl-sydops-open:hover { text-decoration: underline; }
+.tiny-lab .tl-sydops-x { margin-left: 6px; padding: 0 4px; opacity: 0.55; }
+.tiny-lab .tl-sydops-x:hover { opacity: 1; color: #ff9b7a; }
+.tiny-lab .tl-sydops-row:hover { background: rgba(247, 233, 203, 0.08); }
+.tiny-lab .tl-sydops-age { margin-left: auto; font-size: 11px; opacity: 0.75; }
+.tiny-lab .tl-sydops-age.tl-late { color: #ff9b7a; opacity: 1; }
+/* Built-in chat (src/canvas/jobs-ui.ts). Merge into styles.css after the .tl-chat / .tl-bubble rules. */
+.tiny-lab .tl-chat-head { display: flex; align-items: center; gap: 8px; }
+.tiny-lab .tl-chat-head > .tl-chip-s { margin-left: auto; }
+.tiny-lab .tl-chat-head > .tl-chip-s[hidden] { display: none; }
+.tiny-lab .tl-chat-notes { margin: 5px 0 0; padding-left: 16px; font-size: 12.5px; }
+.tiny-lab .tl-chat-notes li + li { margin-top: 2px; }
+.tiny-lab .tl-chat-files { margin-top: 4px; font-size: 12px; opacity: 0.8; }
+.tiny-lab .tl-chat-tick { display: flex; align-items: center; gap: 8px; margin-top: 5px; font-size: 12.5px; }
+.tiny-lab .tl-chat-tick > .tl-chip-s { height: 22px; padding: 0 8px; }
+.tiny-lab .tl-chat-meta { margin-top: 3px; font-size: 11px; opacity: 0.65; }
+.tiny-lab .tl-chat-quiet { align-self: center; font-size: 11.5px; font-style: italic; color: #e2c9a0; opacity: 0.85; }
+.tiny-lab .tl-chat-ask { border: 1px solid rgba(242, 165, 29, 0.55); }
+.tiny-lab .tl-chat-yn { display: flex; gap: 6px; margin-top: 6px; }
+.tiny-lab.tl-touch .tl-chat-tick > .tl-chip-s { height: 32px; padding: 0 12px; }
+
+/* ==== Wide screens: the tasks in a solid column beside the lab, dark ink on cream so every line reads ==== */
+.tiny-lab.tl-docked .tl-main { display: flex; gap: 12px; }
+.tiny-lab.tl-docked .tl-tasks { position: relative; order: -1; flex: none; width: clamp(300px, 30%, 440px); max-height: none; z-index: 1; background: #f0e2be; font-size: 15px; }
+.tiny-lab.tl-docked:not(.tl-tasks-open) .tl-tasks { display: none; }
+.tiny-lab.tl-docked .tl-labarea { position: relative; inset: auto; flex: 1 1 0; min-width: 0; }
+.tiny-lab.tl-docked .tl-trow { padding: 8px 6px; }
+.tiny-lab.tl-docked .tl-trow-meta { font-size: 12.5px; }
+.tiny-lab.tl-docked .tl-after, .tiny-lab.tl-docked .tl-wait-head { color: var(--ink-soft); }
+.tiny-lab.tl-docked .tl-step-missing { border-color: rgba(51, 36, 26, 0.3); }
+.tiny-lab.tl-docked .tl-sydops-row:hover { background: rgba(51, 36, 26, 0.06); }
+.tiny-lab.tl-docked .tl-sydops-age.tl-late { color: var(--ink-red); }
+
+/* Drag a task's grip to put its group in your own order. */
+.tiny-lab .tl-grip { flex: none; align-self: stretch; width: 14px; margin: -4px -2px -4px 0; cursor: grab; touch-action: none; opacity: 0.35;
+	background: radial-gradient(circle, currentColor 1.2px, transparent 1.6px) center / 6px 6px; transition: opacity 0.12s; }
+.tiny-lab .tl-trow:hover .tl-grip { opacity: 0.7; }
+.tiny-lab .tl-trow { transition: background-color 0.12s, transform 0.15s var(--ease); }
+.tiny-lab .tl-trow.tl-dragging { position: relative; z-index: 3; transition: none; cursor: grabbing; background: #fff7e2; box-shadow: 0 6px 16px rgba(30, 18, 10, 0.3); }
+.tiny-lab .tl-panel .tl-trow.tl-dragging { background: rgba(70, 45, 28, 0.95); }
+@media (hover: none) { .tiny-lab .tl-grip { opacity: 0.4; width: 18px; } }
+/* Upright phone: the task panel drops over the lab, but solid, so nothing shows through the words. */
+.tiny-lab.tl-tall .tl-tasks.tl-panel { background: #2b1b11; -webkit-backdrop-filter: none; backdrop-filter: none; }
+
+/* ==== The chat: paper tabs down the right edge, like notes stuck in a book; the picked chat in full under the lab ==== */
+.tiny-lab .tl-labarea { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: minmax(0, 1fr) auto; gap: 10px 0; }
+.tiny-lab .tl-labarea > .tl-fit { grid-area: 1 / 1; isolation: isolate; }
+.tiny-lab .tl-labarea > .tl-dock { grid-area: 2 / 1; }
+.tiny-lab .tl-rail {
+	grid-column: 2; grid-row: 1 / span 2; z-index: 4;
+	display: flex; flex-direction: column; align-items: flex-end; gap: 7px;
+	width: 138px; padding: 4px 0 4px 14px; overflow-y: auto; overflow-x: hidden; scrollbar-width: none;
+}
+.tiny-lab .tl-rail::-webkit-scrollbar { display: none; }
+.tiny-lab .tl-note {
+	--note: #efe3c4;
+	flex: none; display: flex; flex-direction: column; gap: 2px; width: 118px; padding: 9px 9px 7px; box-sizing: border-box;
+	text-align: left; font-size: 12.5px; line-height: 1.25; color: #33241a; cursor: pointer;
+	background: linear-gradient(to bottom, rgba(51, 36, 26, 0.07) 0 7px, transparent 7px), var(--note);
+	border: none; border-radius: 2px 3px 3px 2px;
+	box-shadow: 0 2px 5px rgba(20, 12, 8, 0.4), inset -1px -1px 0 rgba(51, 36, 26, 0.08);
+	transform: translateX(0) rotate(-0.8deg); transition: transform 0.15s var(--ease), box-shadow 0.15s;
+}
+.tiny-lab .tl-note:nth-child(even) { transform: translateX(0) rotate(0.7deg); }
+.tiny-lab .tl-note:hover { transform: translateX(-5px) rotate(0deg); }
+.tiny-lab .tl-note.tl-on { transform: translateX(-12px) rotate(0deg); box-shadow: 0 4px 10px rgba(20, 12, 8, 0.5); font-weight: 600; }
+.tiny-lab .tl-note-you { --note: #f6d76b; }
+.tiny-lab .tl-note-working { --note: #bfe09a; }
+.tiny-lab .tl-note-lab { --note: #f5c2cb; }
+.tiny-lab .tl-note-code { --note: #efe3c4; }
+.tiny-lab .tl-note-new { --note: #fbf5e6; align-items: center; font-weight: 700; padding: 8px 9px 6px; }
+.tiny-lab .tl-note-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-weight: 600; overflow-wrap: anywhere; }
+.tiny-lab .tl-note-kind { font-size: 10.5px; opacity: 0.72; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tiny-lab .tl-note-state { display: flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 400; white-space: nowrap; }
+.tiny-lab .tl-note .tl-dot { width: 7px; height: 7px; }
+
+.tiny-lab .tl-dock { min-width: 0; display: flex; flex-direction: column; gap: 6px; font-size: 14px; line-height: 1.45; color: var(--wood-text); }
+.tiny-lab .tl-dock-space { position: relative; height: clamp(110px, 21vh, 210px); }
+.tiny-lab .tl-cpanel {
+	position: absolute; left: 0; right: 0; bottom: 0; z-index: 4; min-height: 100%; box-sizing: border-box;
+	display: flex; flex-direction: column; gap: 6px; padding: 8px 12px 10px;
+	background: rgba(45, 28, 17, 0.93); border: 1px solid rgba(247, 233, 203, 0.22); border-radius: 14px;
+	box-shadow: 0 8px 22px rgba(20, 12, 8, 0.4); transition: height 0.2s var(--ease);
+}
+.tiny-lab .tl-chead { flex: none; display: flex; align-items: center; gap: 10px; min-width: 0; }
+.tiny-lab .tl-chead-text { flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: 10px; }
+.tiny-lab .tl-chead-text > b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tiny-lab .tl-chead-meta { flex: none; font-size: 12px; color: #e2c9a0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 55%; }
+.tiny-lab .tl-chead-text > .tl-prog { width: 92px; }
+.tiny-lab .tl-dock-min { flex: none; }
+.tiny-lab .tl-dock .tl-chat { flex: 1 1 0; min-height: 0; max-height: none; gap: 10px; }
+.tiny-lab .tl-line { animation: tl-fade 0.2s var(--ease); overflow-wrap: anywhere; }
+.tiny-lab .tl-line-who { display: block; font-size: 11px; font-weight: 700; letter-spacing: 0.02em; color: #e2c9a0; }
+.tiny-lab .tl-line-text { white-space: pre-wrap; }
+.tiny-lab .tl-line.tl-me { align-self: flex-end; max-width: 82%; padding: 6px 11px; border-radius: 12px 12px 4px 12px; }
+.tiny-lab .tl-line.tl-me .tl-line-who { color: rgba(42, 26, 5, 0.65); }
+.tiny-lab .tl-line.tl-them { align-self: stretch; background: none; padding: 0 2px; }
+.tiny-lab .tl-line.tl-chat-ask { padding: 8px 10px; border-radius: 10px; background: rgba(247, 233, 203, 0.08); }
+.tiny-lab .tl-dock-shut .tl-dock-space { height: auto; }
+.tiny-lab .tl-dock-shut .tl-cpanel { position: static; min-height: 0; }
+.tiny-lab .tl-dock-shut .tl-chat { display: none; }
+.tiny-lab .tl-dock-row { display: flex; align-items: center; gap: 8px; }
+.tiny-lab .tl-dock-row .tl-ask { flex: 1 1 0; }
+.tiny-lab .tl-ask:disabled { opacity: 0.6; }
+.tiny-lab .tl-dock-extras { flex: none; display: flex; gap: 6px; }
+.tiny-lab .tl-dock-extras[hidden] { display: none; }
+.tiny-lab .tl-dock-extras .tl-chip { flex: none; height: 36px; }
+.tiny-lab .tl-dot-idle { background: rgba(51, 36, 26, 0.35); }
+
+/* Phone: the notes run along a strip above the chat. */
+.tiny-lab.tl-tall .tl-labarea { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto auto; gap: 6px; }
+.tiny-lab.tl-tall .tl-rail { grid-column: 1; grid-row: 2; flex-direction: row; align-items: flex-end; width: auto; padding: 8px 4px 2px; overflow-x: auto; overflow-y: hidden; }
+.tiny-lab.tl-tall .tl-labarea > .tl-dock { grid-area: 3 / 1; }
+.tiny-lab.tl-tall .tl-note { width: 112px; }
+.tiny-lab.tl-tall .tl-note:hover { transform: rotate(0deg); }
+.tiny-lab.tl-tall .tl-note.tl-on { transform: translateY(-6px) rotate(0deg); }
+.tiny-lab.tl-tall .tl-dock-space { height: clamp(90px, 18vh, 160px); }
+.tiny-lab.tl-tall .tl-cpanel { padding: 6px 9px 8px; border-radius: 12px; }
+.tiny-lab.tl-tall .tl-chead-meta { display: none; }
+.tiny-lab.tl-tall .tl-dock-extras { display: none; }
+.tiny-lab.tl-touch .tl-note { min-height: 44px; }
+
+/* Percent complete: a bar that fills, with the number on it. */
+.tiny-lab .tl-prog {
+	position: relative; flex: none; display: inline-block; width: 62px; height: 14px; overflow: hidden; vertical-align: middle;
+	background: rgba(20, 12, 8, 0.5); border-radius: 999px; box-shadow: inset 0 0 0 1px rgba(247, 233, 203, 0.28);
+}
+.tiny-lab .tl-prog-fill { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(90deg, #6f9e4c, #a3cc70); border-radius: inherit; transition: width 0.4s var(--ease); }
+.tiny-lab .tl-prog-num { position: relative; display: block; text-align: center; font: 700 10px/14px system-ui, -apple-system, 'Segoe UI', sans-serif; color: #fff; text-shadow: 0 1px 1px rgba(0, 0, 0, 0.7); font-variant-numeric: tabular-nums; }
+.tiny-lab .tl-tag .tl-prog { width: 4.4em; height: 1.2em; }
+.tiny-lab .tl-tag .tl-prog-num { font-size: 0.82em; line-height: 1.46; }
+.tiny-lab .tl-agent > .tl-prog { display: block; width: 100%; max-width: 240px; margin-top: 5px; }
+
+/* A task Claude could do: your click hands it over. */
+.tiny-lab .tl-claude {
+	flex: none; align-self: center; padding: 4px 8px; font-size: 11px; line-height: 1; white-space: nowrap;
+	color: #2f5a2c; background: rgba(106, 160, 90, 0.2); border: 1px solid rgba(58, 110, 60, 0.5); border-radius: 999px;
+	transition: background-color 0.15s;
+}
+.tiny-lab button.tl-claude:hover { background: rgba(106, 160, 90, 0.4); }
+.tiny-lab .tl-claude[disabled] { opacity: 0.5; cursor: default; }
+.tiny-lab .tl-claude-on { font-style: italic; background: transparent; border-style: dashed; }
+.tiny-lab .tl-panel .tl-claude { color: #d3ebbd; border-color: rgba(190, 225, 160, 0.5); }
+.tiny-lab button.tl-claude.tl-on { background: rgba(106, 160, 90, 0.45); }
+.tiny-lab .tl-claude-open { font-weight: 600; background: rgba(240, 190, 90, 0.35); border-color: rgba(150, 100, 30, 0.6); color: #5a3d10; }
+.tiny-lab .tl-panel .tl-claude-open { color: #ffe2a8; border-color: rgba(255, 215, 140, 0.6); }
+/* "Claude do it": pick the model (the suggested one is lit), or have it typed into the Claude app. */
+.tiny-lab .tl-pick {
+	display: flex; flex-direction: column; gap: 6px; margin: 2px 0 8px 28px; padding: 7px 9px;
+	border: 1px dashed rgba(58, 110, 60, 0.55); border-radius: 8px; background: rgba(106, 160, 90, 0.12);
+}
+.tiny-lab .tl-pick-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.tiny-lab .tl-pick-q { font-size: 11.5px; opacity: 0.85; }
+.tiny-lab .tl-pick-m.tl-on { background: rgba(106, 160, 90, 0.5); border-color: rgba(58, 110, 60, 0.8); font-weight: 600; }
+.tiny-lab .tl-pick-x { margin-left: auto; padding: 2px 6px; font-size: 12px; background: none; border: 0; box-shadow: none; opacity: 0.7; cursor: pointer; color: inherit; }
+.tiny-lab .tl-pick-x:hover { opacity: 1; }
+.tiny-lab.tl-touch .tl-pick { margin-left: 8px; gap: 8px; }
+.tiny-lab.tl-touch .tl-pick-row { gap: 8px; }
+.tiny-lab .tl-open-claude { flex: none; font-weight: 600; background: rgba(240, 190, 90, 0.3); border-color: rgba(255, 215, 140, 0.6); }
+.tiny-lab .tl-open-claude[hidden] { display: none; }
+.tiny-lab .tl-open-claude.tl-wait { opacity: 0.55; font-weight: 400; }
+.tiny-lab .tl-rec-note { margin: 0 0 6px; font-size: 11.5px; }
+
+/* The app window's own buttons sit bottom right, beside the dock's box: the row leaves them room. */
+body.tiny-lab-app.is-popout-window .tiny-lab .tl-dock-row { padding-right: 168px; }
+
+/* Claude's replies as written: bold, headings, lists, code and tables (markdown.ts, md-dom.ts). */
+.tiny-lab .tl-md { line-height: 1.5; }
+.tiny-lab .tl-md > :first-child { margin-top: 0; }
+.tiny-lab .tl-md > :last-child { margin-bottom: 0; }
+.tiny-lab .tl-md p { margin: 0 0 0.6em; white-space: pre-wrap; }
+.tiny-lab .tl-md strong { font-weight: 700; color: #fff3da; }
+.tiny-lab .tl-md .tl-md-h { margin: 0.8em 0 0.35em; font-size: 1.05em; font-weight: 700; color: #fff3da; }
+.tiny-lab .tl-md ul, .tiny-lab .tl-md ol { margin: 0 0 0.6em; padding-left: 1.4em; }
+.tiny-lab .tl-md li { margin: 0.15em 0; }
+.tiny-lab .tl-md li.tl-md-check { list-style: none; margin-left: -1.2em; }
+.tiny-lab .tl-md-box { display: inline-block; width: 1em; height: 1em; margin-right: 0.4em; border: 1px solid currentColor; border-radius: 3px; text-align: center; line-height: 1em; font-size: 0.8em; vertical-align: -0.1em; }
+.tiny-lab .tl-md blockquote { margin: 0 0 0.6em; padding-left: 10px; border-left: 3px solid rgba(242, 207, 91, 0.5); opacity: 0.9; white-space: pre-wrap; }
+.tiny-lab .tl-md hr { border: 0; border-top: 1px solid rgba(247, 233, 203, 0.2); margin: 0.8em 0; }
+.tiny-lab .tl-md-code { font-family: var(--font-monospace, ui-monospace, Consolas, monospace); font-size: 0.9em; padding: 0.1em 0.35em; border-radius: 4px; background: rgba(0, 0, 0, 0.35); }
+.tiny-lab .tl-md-pre { margin: 0 0 0.6em; padding: 8px 10px; border-radius: 8px; background: rgba(0, 0, 0, 0.4); overflow-x: auto; white-space: pre; font-family: var(--font-monospace, ui-monospace, Consolas, monospace); font-size: 12.5px; line-height: 1.45; }
+.tiny-lab .tl-md-pre[data-lang]::before { content: attr(data-lang); display: block; font-size: 10.5px; opacity: 0.55; margin-bottom: 4px; }
+.tiny-lab .tl-md-link { color: #f2cf5b; text-decoration: underline; }
+.tiny-lab .tl-md-path { color: #f2cf5b; }
+.tiny-lab .tl-md-table { overflow-x: auto; margin: 0 0 0.6em; }
+.tiny-lab .tl-md-table table { border-collapse: collapse; font-size: 0.95em; }
+.tiny-lab .tl-md-table th, .tiny-lab .tl-md-table td { border: 1px solid rgba(247, 233, 203, 0.2); padding: 4px 8px; text-align: left; vertical-align: top; }
+.tiny-lab .tl-md-table th { background: rgba(247, 233, 203, 0.08); font-weight: 700; }
+.tiny-lab .tl-line.tl-them { width: 100%; box-sizing: border-box; min-width: 0; }
+.tiny-lab .tl-chat { overflow-x: hidden; }
+
+/* Photos and diagrams in the chat. */
+.tiny-lab .tl-chat-pics { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 4px; }
+.tiny-lab .tl-chat-pic { max-width: 220px; max-height: 160px; border-radius: 8px; cursor: zoom-in; object-fit: cover; }
+.tl-pic-over { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; background: rgba(0, 0, 0, 0.8); cursor: zoom-out; }
+.tl-pic-over img { max-width: 92vw; max-height: 92vh; border-radius: 6px; }
+.tiny-lab .tl-chat-widget { margin: 6px 0; border-radius: 10px; background: rgba(0, 0, 0, 0.25); padding: 6px; }
+.tiny-lab .tl-chat-widget-title { font-size: 11px; opacity: 0.6; margin: 0 0 4px 2px; }
+.tiny-lab .tl-chat-frame { display: block; width: 100%; border: 0; background: transparent; }
+
+/* While Claude works: its step list, and what it is doing right now. */
+.tiny-lab .tl-chat-plan { align-self: stretch; padding: 8px 10px; border-radius: 10px; background: rgba(247, 233, 203, 0.07); font-size: 12.5px; }
+.tiny-lab .tl-chat-plan-head { font-size: 11px; font-weight: 700; opacity: 0.7; margin-bottom: 4px; }
+.tiny-lab .tl-step { display: flex; gap: 8px; align-items: baseline; padding: 1px 0; }
+.tiny-lab .tl-step-mark { flex: none; width: 13px; height: 13px; border-radius: 50%; border: 1.5px solid rgba(247, 233, 203, 0.45); font-size: 9px; line-height: 12px; text-align: center; transform: translateY(2px); }
+.tiny-lab .tl-step-done { opacity: 0.6; }
+.tiny-lab .tl-step-done .tl-step-mark { background: #7cc47f; border-color: #7cc47f; color: #10240f; }
+.tiny-lab .tl-step-now { font-weight: 700; color: #fff3da; }
+.tiny-lab .tl-step-now .tl-step-mark { border-color: #f2cf5b; border-top-color: transparent; animation: tl-spin 0.9s linear infinite; }
+.tiny-lab .tl-chat-working { align-self: flex-start; display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: #e2c9a0; }
+.tiny-lab .tl-spin { width: 12px; height: 12px; border-radius: 50%; border: 2px solid rgba(242, 207, 91, 0.9); border-top-color: transparent; animation: tl-spin 0.9s linear infinite; }
+@keyframes tl-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .tiny-lab .tl-spin, .tiny-lab .tl-step-now .tl-step-mark { animation: none; } }
+
+/* ===== Days board (rewards panel) =====
+   The last five weeks a row each, every day filled from the bottom by how much of the daily target it reached
+   (--fill), target days green with a star, today ringed, and the picked day's earnings underneath. No hover boxes. */
+.tiny-lab .tl-rw > .tl-rewards { width: 460px; }
+.tiny-lab .tl-days { display: flex; flex-direction: column; gap: 8px; }
+.tiny-lab .tl-days-head .tl-balance { font-weight: 600; color: #ecd6b0; }
+.tiny-lab .tl-dgrid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)) minmax(40px, auto); gap: 5px; }
+.tiny-lab .tl-dgrid-dow { font-size: 11px; font-weight: 700; text-align: center; color: #e2c9a0; opacity: 0.8; }
+.tiny-lab .tl-dc {
+	position: relative; display: block; min-width: 0; aspect-ratio: 1; min-height: 44px; overflow: hidden;
+	background: rgba(20, 12, 8, 0.38); border-radius: 7px;
+	box-shadow: inset 0 0 0 1px rgba(247, 233, 203, 0.14), inset 0 -2px 0 rgba(0, 0, 0, 0.25);
+	color: var(--wood-text); font-variant-numeric: tabular-nums;
+	transition: transform 0.15s var(--ease), box-shadow 0.15s;
+}
+.tiny-lab .tl-dc:not([disabled]):hover { transform: translateY(-2px); box-shadow: inset 0 0 0 1px rgba(247, 233, 203, 0.4), 0 3px 8px rgba(0, 0, 0, 0.35); }
+.tiny-lab .tl-dc-fill { position: absolute; left: 0; right: 0; bottom: 0; height: var(--fill, 0%); background: #d8a46c; transition: height 0.5s var(--ease); }
+.tiny-lab .tl-dc-t1 .tl-dc-fill { background: rgba(216, 164, 108, 0.55); }
+.tiny-lab .tl-dc-t2 .tl-dc-fill { background: #c98c45; }
+.tiny-lab .tl-dc-t3 .tl-dc-fill { background: #f2a51d; }
+/* Target hit: the whole day green, with a gold star. */
+.tiny-lab .tl-dc-hit { background: #4f8a34; box-shadow: inset 0 0 0 1px rgba(214, 245, 168, 0.45), inset 0 -3px 0 #2e5a1f, 0 0 10px rgba(124, 195, 90, 0.35); }
+.tiny-lab .tl-dc-hit .tl-dc-fill { background: linear-gradient(#8fd166, #6db64b); }
+.tiny-lab .tl-dc-bad { background: rgba(181, 82, 58, 0.45); box-shadow: inset 0 0 0 1px rgba(255, 171, 143, 0.5); }
+.tiny-lab .tl-dc-future { opacity: 0.32; cursor: default; background: transparent; box-shadow: inset 0 0 0 1px rgba(247, 233, 203, 0.16); }
+.tiny-lab .tl-dc-num, .tiny-lab .tl-dc-pts, .tiny-lab .tl-dc-star { position: absolute; z-index: 1; line-height: 1; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.45); }
+.tiny-lab .tl-dc-num { left: 5px; top: 4px; font-size: 11px; opacity: 0.85; white-space: nowrap; }
+.tiny-lab .tl-dc-pts { right: 5px; bottom: 4px; font-size: 14px; font-weight: 700; }
+.tiny-lab .tl-dc-star { right: 4px; top: 3px; font-size: 12px; color: #ffe08a; }
+.tiny-lab .tl-dc-today { box-shadow: inset 0 0 0 2px #f2cf5b, 0 0 0 1px rgba(242, 207, 91, 0.35); }
+.tiny-lab .tl-dc-today .tl-dc-num { font-weight: 700; opacity: 1; color: #fff3c4; }
+.tiny-lab .tl-dc-picked { outline: 2px solid var(--wood-text); outline-offset: 2px; }
+.tiny-lab .tl-dgrid-wk { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 11px; color: #e2c9a0; font-variant-numeric: tabular-nums; }
+.tiny-lab .tl-wk { border-left: 1px solid rgba(247, 233, 203, 0.14); }
+.tiny-lab .tl-wk b { font-size: 14px; color: var(--wood-text); }
+.tiny-lab .tl-wk-hits { color: #ffe08a; }
+.tiny-lab .tl-wk-now b { color: #f2cf5b; }
+.tiny-lab .tl-dkey { display: flex; align-items: center; justify-content: flex-end; gap: 4px; font-size: 11px; color: #e2c9a0; }
+.tiny-lab .tl-dkey-sw { position: relative; width: 14px; height: 14px; overflow: hidden; border-radius: 3px; background: rgba(20, 12, 8, 0.38); box-shadow: inset 0 0 0 1px rgba(247, 233, 203, 0.14); }
+.tiny-lab .tl-dkey-sw::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: var(--fill, 0%); background: #d8a46c; }
+.tiny-lab .tl-dkey-sw.tl-dc-t1::after { background: rgba(216, 164, 108, 0.55); }
+.tiny-lab .tl-dkey-sw.tl-dc-t2::after { background: #c98c45; }
+.tiny-lab .tl-dkey-sw.tl-dc-t3::after { background: #f2a51d; }
+.tiny-lab .tl-dkey-sw.tl-dc-hit::after { background: #7cc35a; }
+.tiny-lab .tl-dkey > span:first-child { margin-right: 2px; }
+.tiny-lab .tl-dkey > span:last-child { margin-left: 2px; }
+/* The picked day: a paper slip under the board. */
+.tiny-lab .tl-dd {
+	display: flex; flex-direction: column; gap: 6px; padding: 10px 12px 12px;
+	background: var(--paper-glass); color: var(--ink);
+	border: 1px solid rgba(58, 35, 20, 0.22); border-radius: 10px; box-shadow: 0 3px 10px rgba(10, 6, 4, 0.3);
+}
+.tiny-lab .tl-dd-head { display: flex; align-items: baseline; gap: 8px; }
+.tiny-lab .tl-dd-day { font-size: 15px; }
+.tiny-lab .tl-dd-tag { padding: 0 7px; font-size: 11px; font-weight: 700; line-height: 18px; color: #3a2416; background: #f2cf5b; border-radius: 999px; }
+.tiny-lab .tl-dd-pts { margin-left: auto; font-size: 13px; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.tiny-lab .tl-dd-pts b { font-size: 20px; color: var(--ink); }
+.tiny-lab .tl-panel .tl-dd .tl-dd-track { margin-top: 0; height: 10px; background: rgba(51, 36, 26, 0.14); }
+.tiny-lab .tl-panel .tl-dd .tl-track-fill { background: #f2a51d; }
+.tiny-lab .tl-panel .tl-dd-hit .tl-track-fill { background: #56963a; }
+.tiny-lab .tl-dd-note { margin: 0; font-size: 12.5px; font-weight: 600; color: var(--ink-soft); }
+.tiny-lab .tl-dd-hit .tl-dd-note { color: #2e6b29; }
+.tiny-lab .tl-dd-list { list-style: none; margin: 0; padding: 0; font-size: 13px; }
+.tiny-lab .tl-dd-list li { display: flex; gap: 10px; padding: 5px 0; border-top: 1px solid rgba(51, 36, 26, 0.12); }
+.tiny-lab .tl-dd-name { flex: 1 1 0; min-width: 0; overflow-wrap: anywhere; }
+.tiny-lab .tl-dd-val { flex: none; font-weight: 700; font-variant-numeric: tabular-nums; color: #2e6b29; }
+.tiny-lab .tl-dd-bonus .tl-dd-name { font-weight: 700; color: #8a5408; }
+.tiny-lab .tl-dd-bonus .tl-dd-val { color: #8a5408; }
+.tiny-lab .tl-panel .tl-dd .tl-late .tl-dd-name, .tiny-lab .tl-panel .tl-dd .tl-late .tl-dd-val { color: var(--ink-red); }
+/* Phone: the board takes the full width, the week column narrows, the days stay finger-sized. */
+.tiny-lab.tl-tall .tl-dgrid { gap: 4px; grid-template-columns: repeat(7, minmax(0, 1fr)) minmax(32px, auto); }
+.tiny-lab.tl-touch .tl-dc { min-height: 44px; aspect-ratio: auto; }
+.tiny-lab.tl-tall .tl-dc-num { left: 4px; top: 3px; font-size: 10px; }
+.tiny-lab.tl-tall .tl-dc-pts { right: 4px; bottom: 3px; font-size: 13px; }
+@media (prefers-reduced-motion: reduce) { .tiny-lab .tl-dc, .tiny-lab .tl-dc-fill { transition: none; } }
+/* ===== To-do list: Back, and editing a task's text (rename) ===== */
+/* Back to the lab, at the head of the task list. */
+.tiny-lab .tl-back { flex: none; font: inherit; font-size: 13px; font-weight: 700; line-height: 1; padding: 6px 11px 6px 8px; border-radius: 999px; border: 1px solid rgba(51, 36, 26, 0.3); background: rgba(255, 249, 232, 0.6); color: var(--ink); cursor: pointer; }
+.tiny-lab .tl-back:hover { background: #fffaf0; border-color: rgba(51, 36, 26, 0.5); }
+.tiny-lab .tl-back:focus-visible { outline: 2px solid #f2cf5b; outline-offset: 1px; }
+.tiny-lab .tl-panel .tl-back { background: rgba(247, 233, 203, 0.12); border-color: rgba(247, 233, 203, 0.35); color: var(--wood-text); }
+.tiny-lab .tl-panel .tl-back:hover { background: rgba(247, 233, 203, 0.22); }
+.tiny-lab.tl-touch .tl-back { min-height: 44px; min-width: 44px; padding: 0 14px 0 11px; font-size: 15px; }
+
+/* The pencil: shown on hover like "me"; always a little visible on touch. */
+.tiny-lab .tl-edit { flex: none; align-self: center; font: inherit; font-size: 13px; line-height: 1; padding: 3px 6px; border-radius: 6px; border: 1px solid transparent; background: transparent; color: rgba(51, 36, 26, 0.6); cursor: pointer; opacity: 0; }
+.tiny-lab .tl-trow:hover .tl-edit, .tiny-lab .tl-edit:focus-visible { opacity: 1; }
+.tiny-lab .tl-edit:hover { border-color: rgba(51, 36, 26, 0.25); }
+.tiny-lab .tl-panel .tl-edit { color: rgba(247, 233, 203, 0.75); }
+.tiny-lab .tl-panel .tl-edit:hover { border-color: rgba(247, 233, 203, 0.3); }
+@media (hover: none) { .tiny-lab .tl-trow .tl-edit { opacity: 0.6; } }
+.tiny-lab.tl-touch .tl-edit { min-width: 28px; min-height: 40px; padding: 0; margin: 0 -4px; font-size: 15px; }
+
+/* Editing: the name becomes a text box with Save and Cancel. */
+.tiny-lab .tl-edit-box { flex: 1 1 0; min-width: 0; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: flex-end; cursor: default; }
+.tiny-lab .tl-edit-box .tl-edit-input { flex: 1 1 100%; min-width: 0; height: 32px; }
+.tiny-lab .tl-edit-box .tl-chip-s { flex: none; }
+.tiny-lab .tl-editing { cursor: default; }
+.tiny-lab .tl-editing .tl-edit, .tiny-lab .tl-editing .tl-mine, .tiny-lab .tl-editing .tl-claude, .tiny-lab .tl-editing .tl-grip { display: none; }
+.tiny-lab.tl-touch .tl-edit-box .tl-edit-input { height: 40px; font-size: 16px; }
+.tiny-lab.tl-touch .tl-edit-box .tl-chip-s { min-height: 40px; padding: 0 14px; }
+/* ===== end To-do list: Back and rename ===== */
+
+/* ===== Task rows: the name gets the whole first line; date, points and buttons sit under it ===== */
+.tiny-lab .tl-trow, .tiny-lab .tl-sydops-row { display: flex; flex-wrap: wrap; align-items: flex-start; column-gap: 8px; row-gap: 3px; }
+.tiny-lab .tl-trow > *, .tiny-lab .tl-sydops-row > * { order: 4; }
+.tiny-lab .tl-trow > .tl-check, .tiny-lab .tl-sydops-row > .tl-check { order: 0; }
+.tiny-lab .tl-trow > .tl-trow-name, .tiny-lab .tl-trow > .tl-edit-box, .tiny-lab .tl-sydops-row > .tl-task-name { order: 1; flex: 1 1 0; min-width: 0; overflow-wrap: break-word; }
+.tiny-lab .tl-trow > .tl-edit, .tiny-lab .tl-trow > .tl-grip, .tiny-lab .tl-sydops-row > .tl-sydops-x { order: 2; }
+.tiny-lab .tl-trow::after, .tiny-lab .tl-sydops-row::after { content: ''; order: 3; flex-basis: 100%; height: 0; }
+.tiny-lab .tl-trow > .tl-trow-meta, .tiny-lab .tl-sydops-row > .tl-meta { margin-left: 24px; max-width: none; white-space: normal; }
+.tiny-lab .tl-trow > .tl-grip { align-self: center; height: 18px; margin: 0; }
+.tiny-lab .tl-trow > .tl-mine, .tiny-lab .tl-trow > .tl-claude, .tiny-lab .tl-trow > .tl-after { align-self: center; }
+.tiny-lab.tl-docked .tl-tasks { width: clamp(340px, 38%, 540px); }
+.tiny-lab .tl-tasks { width: clamp(340px, 40%, 540px); }
+
+/* ===== Bot column in bands; helpers told apart from their main bot ===== */
+.tiny-lab .tl-band { display: flex; align-items: baseline; gap: 6px; margin: 10px 4px 2px; padding-bottom: 3px; border-bottom: 1px dashed rgba(247, 233, 203, 0.25);
+	font-size: 10.5px; font-weight: 700; letter-spacing: 0.02em; color: #e8d3ae; }
+.tiny-lab .tl-band-n { min-width: 18px; padding: 0 5px; border-radius: 999px; background: rgba(247, 233, 203, 0.16); color: #fff3d6; text-align: center; font-size: 11px; }
+.tiny-lab .tl-band-kids { margin-left: auto; color: #f2c14e; font-weight: 600; white-space: nowrap; font-size: 10px; }
+.tiny-lab .tl-note { margin-bottom: 8px; }
+.tiny-lab .tl-note-kids { display: flex; align-items: center; gap: 3px; margin-top: 5px; padding-top: 5px; border-top: 1px dashed rgba(92, 57, 32, 0.35);
+	font-size: 10.5px; font-weight: 600; color: #6b4423; }
+.tiny-lab .tl-note-kids > span:last-child { margin-left: 3px; }
+.tiny-lab .tl-kid-pip { width: 7px; height: 9px; border-radius: 3px 3px 1px 1px; background: #d9962b; box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.2); }
+/* Helpers wear the lab's own wood and cream, a shade quieter than their main bot. */
+.tiny-lab .tl-tag-kid { background: rgba(228, 207, 162, 0.9); color: #3a2414; font-size: calc(var(--fs) * 0.9); padding: 0 calc(var(--u) * 2.5); }
+.tiny-lab .tl-tag-helpers { margin-left: 5px; padding: 0 5px; border-radius: 999px; background: #f3e3c0; color: #4a2e1a; font-size: 0.9em; font-weight: 700; white-space: nowrap; }
+.tiny-lab .tl-proj-kids { color: #f2c14e; }
+
+/* ✎ and ✕ on a bot card (rename it, take it off the lab), and its name box. */
+.tiny-lab .tl-note { position: relative; }
+.tiny-lab .tl-note-tools { position: absolute; top: 2px; right: 2px; display: flex; gap: 2px; opacity: 0; transition: opacity 120ms; }
+.tiny-lab .tl-note:hover .tl-note-tools, .tiny-lab .tl-note:focus-visible .tl-note-tools { opacity: 1; }
+.tiny-lab .tl-note-tool { font-size: 11px; line-height: 1; padding: 3px 4px; border-radius: 4px; cursor: pointer; color: rgba(51, 36, 26, 0.7); background: rgba(255, 250, 235, 0.85); }
+.tiny-lab .tl-note-tool:hover { color: rgba(51, 36, 26, 1); background: rgba(255, 250, 235, 1); }
+@media (hover: none) { .tiny-lab .tl-note-tools { opacity: 0.75; } }
+.tiny-lab.tl-touch .tl-note-tool { font-size: 14px; padding: 6px 7px; }
+.tiny-lab .tl-note-input { font: inherit; font-weight: 600; text-align: left; cursor: text; }
+
+/* ---- Phase 3: one inbox at the front desk. Counts: red while an approval waits, amber for replies only, none at zero. */
+.tiny-lab .tl-inbox-n, .tiny-lab .tl-ibox-n {
+	display: inline-block; min-width: 18px; box-sizing: border-box; padding: 0 5px; margin-left: 6px;
+	font-size: 12px; font-weight: 700; line-height: 18px; text-align: center; font-variant-numeric: tabular-nums;
+	color: #2d1c11; background: #f0a43a; border: 1px solid #2d1c11; border-radius: 999px;
+}
+.tiny-lab .tl-inbox-n:empty { display: none; }
+.tiny-lab .tl-inbox-n.tl-urgent, .tiny-lab .tl-urgent > .tl-inbox-n, .tiny-lab .tl-ibox-n.tl-urgent { color: #fff8ea; background: #d8432c; }
+.tiny-lab .tl-inbox-chip { cursor: pointer; }
+/* On the tasks button only while the task list covers the lab (any tall pane, phone or not); tapping the count opens the inbox. */
+.tiny-lab .tl-tasks-btn > .tl-inbox-n { display: none; }
+.tiny-lab.tl-tall.tl-tasks-open .tl-tasks-btn > .tl-inbox-n:not(:empty) { display: inline-block; }
+
+.tiny-lab .tl-pop.tl-ibox { width: min(400px, calc(100% - 12px)); }
+.tiny-lab .tl-ibox-head { display: flex; align-items: center; gap: 4px; padding-right: 22px; }
+.tiny-lab .tl-ibox-head h3 { margin: 0; }
+.tiny-lab .tl-ibox-head .tl-link { margin-left: auto; padding: 0; }
+.tiny-lab .tl-ibox-send { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 4px; }
+.tiny-lab .tl-ibox-send .tl-ask { flex: 1 1 100%; }
+.tiny-lab .tl-ibox-pick {
+	flex: 1 1 auto; min-width: 0; height: 30px; padding: 0 8px; font: inherit; font-size: 13px; color: var(--ink);
+	background: rgba(255, 248, 228, 0.8); border: 1px solid rgba(51, 36, 26, 0.3); border-radius: 8px;
+}
+.tiny-lab .tl-ibox-send .tl-btn { flex: none; padding: 4px 16px; border: 1px solid rgba(51, 36, 26, 0.3); border-radius: 8px; background: #f2a51d; }
+.tiny-lab .tl-ibox h4 { margin: 14px 0 4px; }
+.tiny-lab .tl-ibox-row {
+	display: flex; align-items: baseline; gap: 8px; width: 100%; box-sizing: border-box; margin: 3px 0; padding: 7px 10px;
+	font: inherit; text-align: left; color: var(--ink);
+	background: rgba(255, 249, 232, 0.7); border: 1px solid rgba(51, 36, 26, 0.18); border-radius: 8px;
+}
+.tiny-lab button.tl-ibox-row { cursor: pointer; transition: background-color 0.15s; }
+.tiny-lab button.tl-ibox-row:hover { background: #fff8e4; }
+.tiny-lab .tl-ibox-room { flex: none; font-size: 12px; font-weight: 600; color: var(--ink-soft); }
+.tiny-lab .tl-ibox-text { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.tiny-lab .tl-ibox-row .tl-meta { flex: none; font-size: 12px; color: var(--ink-soft); white-space: nowrap; }
+.tiny-lab .tl-ibox-denied .tl-meta { color: var(--ink-red); font-weight: 600; }
+.tiny-lab .tl-ibox .tl-focus { box-shadow: 0 0 0 2px #f0a43a; }
+.tiny-lab.tl-touch .tl-ibox-row { min-height: 44px; align-items: center; }
+.tiny-lab.tl-touch .tl-ibox-pick, .tiny-lab.tl-touch .tl-ibox-send .tl-btn { min-height: 44px; }
+.tiny-lab .tl-ibox .tl-card { max-width: none; }
+
+/* ---- Phase 4: the Archive. The desk's panel has two tabs (Inbox, Archive); the Archive shows a drawer per page on
+   the left, each with a fill meter, and the open page's facts on the right as index cards. */
+.tiny-lab .tl-panel-tabs { display: flex; gap: 4px; margin: 0 30px 10px 0; padding: 3px; background: rgba(51, 36, 26, 0.1); border-radius: 10px; }
+.tiny-lab .tl-panel-tab {
+	flex: 1 1 0; display: flex; align-items: center; justify-content: center; gap: 2px; padding: 5px 10px;
+	font: inherit; font-weight: 600; color: var(--ink-soft); background: transparent; border: 0; border-radius: 8px; cursor: pointer;
+	transition: background-color 0.15s, color 0.15s;
+}
+.tiny-lab .tl-panel-tab:hover { color: var(--ink); background: rgba(255, 248, 228, 0.5); }
+.tiny-lab .tl-panel-tab.tl-on { color: var(--ink); background: rgba(255, 249, 232, 0.92); box-shadow: 0 1px 3px rgba(20, 12, 8, 0.18); cursor: default; }
+.tiny-lab .tl-panel-n {
+	display: inline-block; min-width: 18px; box-sizing: border-box; padding: 0 5px; margin-left: 6px;
+	font-size: 12px; font-weight: 700; line-height: 18px; text-align: center; font-variant-numeric: tabular-nums;
+	color: #2d1c11; background: rgba(255, 217, 138, 0.9); border: 1px solid rgba(45, 28, 17, 0.5); border-radius: 999px;
+}
+.tiny-lab .tl-panel-tab:first-child .tl-panel-n { background: #f0a43a; border-color: #2d1c11; }
+.tiny-lab .tl-panel-n.tl-urgent { color: #fff8ea; background: #d8432c !important; }
+.tiny-lab.tl-touch .tl-panel-tab { min-height: 44px; }
+
+.tiny-lab .tl-pop.tl-hub { width: min(600px, calc(100% - 12px)); }
+.tiny-lab .tl-hub-wrap { display: flex; gap: 12px; align-items: flex-start; }
+.tiny-lab .tl-hub-tabs { flex: none; display: flex; flex-direction: column; gap: 4px; width: 150px; }
+.tiny-lab .tl-hub-drawer {
+	display: flex; flex-direction: column; gap: 5px; padding: 7px 9px; text-align: left; font: inherit; font-size: 13px; color: var(--ink);
+	background: rgba(255, 249, 232, 0.45); border: 1px solid rgba(51, 36, 26, 0.16); border-left: 4px solid var(--c); border-radius: 8px;
+	cursor: pointer; transition: background-color 0.15s;
+}
+.tiny-lab .tl-hub-drawer:hover { background: rgba(255, 249, 232, 0.8); }
+.tiny-lab .tl-hub-drawer.tl-on { background: rgba(255, 249, 232, 0.95); border-color: rgba(51, 36, 26, 0.32); border-left-color: var(--c); box-shadow: 0 1px 4px rgba(20, 12, 8, 0.16); font-weight: 600; }
+.tiny-lab .tl-hub-plate { display: flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tiny-lab .tl-hub-pip { flex: none; width: 8px; height: 8px; background: var(--c); border: 1px solid #2d1c11; border-radius: 2px; }
+.tiny-lab .tl-hub-meter { display: block; height: 4px; background: rgba(51, 36, 26, 0.14); border-radius: 2px; overflow: hidden; }
+.tiny-lab .tl-hub-meter u { display: block; height: 100%; background: var(--c); text-decoration: none; }
+
+.tiny-lab .tl-hub-page { flex: 1 1 auto; min-width: 0; }
+.tiny-lab .tl-hub-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; padding-bottom: 6px; margin-bottom: 6px; border-bottom: 2px solid var(--c); }
+.tiny-lab .tl-hub-head h3 { margin: 0; }
+.tiny-lab .tl-hub-head .tl-meta { margin-left: 0; }
+.tiny-lab .tl-hub-card {
+	display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: start; column-gap: 2px; margin: 4px 0; padding: 7px 6px 7px 10px;
+	background: rgba(255, 249, 232, 0.78); border: 1px solid rgba(51, 36, 26, 0.16); border-radius: 8px;
+	background-image: linear-gradient(transparent calc(100% - 1px), rgba(196, 72, 58, 0.18) 0); background-size: 100% 100%;
+}
+.tiny-lab .tl-hub-fact { grid-column: 1; min-width: 0; padding-top: 1px; overflow-wrap: anywhere; }
+.tiny-lab .tl-hub-from { grid-column: 1; grid-row: 2; font-size: 12px; color: var(--ink-soft); }
+.tiny-lab .tl-hub-card > .tl-hub-edit, .tiny-lab .tl-hub-card > .tl-hub-acts { grid-column: 1 / -1; }
+.tiny-lab .tl-hub-act {
+	flex: none; padding: 1px 6px; font-size: 13px; color: var(--ink-soft); background: transparent; border: 0; border-radius: 6px;
+	cursor: pointer; opacity: 0; transition: opacity 0.15s, background-color 0.15s;
+}
+.tiny-lab .tl-hub-card:hover .tl-hub-act, .tiny-lab .tl-hub-act:focus-visible { opacity: 1; }
+.tiny-lab .tl-hub-act:hover { color: var(--ink); background: rgba(20, 12, 8, 0.1); }
+@media (hover: none) { .tiny-lab .tl-hub-act { opacity: 0.75; } }
+.tiny-lab.tl-touch .tl-hub-act { opacity: 0.75; min-width: 36px; min-height: 36px; font-size: 15px; }
+.tiny-lab .tl-hub-edit, .tiny-lab .tl-hub-add .tl-ask {
+	flex: 1 1 100%; box-sizing: border-box; min-height: 34px; resize: vertical; font: inherit;
+}
+.tiny-lab .tl-hub-edit { padding: 6px 8px; color: var(--ink); background: #faf1d8; border: 1px solid rgba(58, 35, 20, 0.4); border-radius: 6px; }
+.tiny-lab .tl-hub-acts { display: flex; gap: 6px; margin-top: 6px; }
+.tiny-lab .tl-hub .tl-btn { padding: 4px 14px; border: 1px solid rgba(51, 36, 26, 0.3); border-radius: 8px; background: rgba(255, 248, 228, 0.8); }
+.tiny-lab .tl-hub .tl-btn-yes { background: #f2a51d; }
+.tiny-lab .tl-hub-add { display: flex; gap: 6px; align-items: flex-start; margin-top: 10px; }
+.tiny-lab .tl-hub-add .tl-ask { flex: 1 1 auto; }
+.tiny-lab .tl-hub-saving { margin: 0 0 8px; font-size: 12px; color: var(--ink-soft); }
+.tiny-lab .tl-hub-deep { opacity: 0.62; }
+.tiny-lab .tl-hub-warn { margin: 6px 0 0; font-size: 12px; color: var(--ink-soft); }
+.tiny-lab .tl-hub .tl-quiet { margin: 8px 0; }
+
+/* Phone upright: the drawers become one row that scrolls sideways, above the page. */
+.tiny-lab.tl-tall .tl-hub-wrap { flex-direction: column; gap: 8px; }
+.tiny-lab.tl-tall .tl-hub-tabs { flex-direction: row; width: 100%; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+.tiny-lab.tl-tall .tl-hub-drawer { flex: none; min-width: 96px; }
+.tiny-lab.tl-tall .tl-hub-page { width: 100%; }

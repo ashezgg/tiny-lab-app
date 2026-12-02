@@ -1,0 +1,20 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://api.github.com; manifest-src 'self'; worker-src 'self'">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Tiny Lab"><meta name="theme-color" content="#111111">
+<title>Tiny Lab</title>
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="stylesheet" href="styles.css">
+<style>html,body{margin:0;height:100%;background:#111;overflow:hidden;color:#eee;font:15px system-ui,-apple-system,sans-serif}
+#lab{width:100vw;height:100vh;height:100dvh}
+#status{position:fixed;left:8px;bottom:calc(6px + env(safe-area-inset-bottom));z-index:60;font-size:11px;color:#aaa;background:#000a;padding:2px 8px;border-radius:10px}
+#status a{color:#aaa}#status.tl-web-offline{color:#f2a51d}
+#toasts{position:fixed;left:16px;right:16px;bottom:calc(32px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:8px;z-index:50}
+.tl-app-toast{background:#2a2a2a;color:#eee;padding:8px 12px;border-radius:6px;font-size:13px;box-shadow:0 2px 8px #0008}
+.tl-web-setup{box-sizing:border-box;max-width:420px;margin:0 auto;padding:calc(48px + env(safe-area-inset-top)) 20px 20px;display:flex;flex-direction:column;gap:12px}
+.tl-web-setup h1{margin:0;font-size:26px;color:#f2a51d}.tl-web-setup p{margin:0;line-height:1.45;color:#ccc}
+.tl-web-setup input{font-size:16px;padding:12px;border-radius:8px;border:1px solid #555;background:#1d1d1d;color:#eee}
+.tl-web-setup button{font-size:16px;padding:12px;border-radius:8px;border:0;background:#f2a51d;color:#111;font-weight:600}
+.tl-web-error{color:#ff8a7a!important}.tl-web-wait{text-align:center;margin-top:40vh;color:#aaa}</style>
+<div id="lab"></div><div id="status" hidden></div><div id="toasts"></div><script src="main.js"></script></html>
