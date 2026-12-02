@@ -879,6 +879,8 @@ body.tiny-lab-app.is-mobile .workspace > .mod-root:has(.workspace-leaf.mod-activ
 /* Closed, the column keeps its space (only hidden), so the lab and the forest never move or resize when it opens or shuts. */
 .tiny-lab.tl-docked:not(.tl-tasks-open) .tl-tasks { transform: translateX(-10px); }
 .tiny-lab.tl-docked .tl-labarea { position: relative; inset: auto; flex: 1 1 0; min-width: 0; }
+/* The building is centred on the whole window, so on a narrow one its faded left edge may sit under the column. */
+.tiny-lab.tl-docked .tl-fit { overflow: visible; }
 .tiny-lab.tl-docked .tl-trow { padding: 8px 6px; }
 .tiny-lab.tl-docked .tl-trow-meta { font-size: 12.5px; }
 /* The words keep a soft dark edge, so they read where something bright sits behind the glass. */
