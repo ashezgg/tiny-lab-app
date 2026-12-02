@@ -876,7 +876,8 @@ body.tiny-lab-app.is-mobile .workspace > .mod-root:has(.workspace-leaf.mod-activ
 /* ==== Wide screens: the tasks in a column beside the lab, the same see-through glass as the other panels ==== */
 .tiny-lab.tl-docked .tl-main { display: flex; gap: 12px; }
 .tiny-lab.tl-docked .tl-tasks { position: relative; order: -1; flex: none; width: clamp(300px, 30%, 440px); max-height: none; z-index: 1; font-size: 15px; }
-.tiny-lab.tl-docked:not(.tl-tasks-open) .tl-tasks { display: none; }
+/* Closed, the column keeps its space (only hidden), so the lab and the forest never move or resize when it opens or shuts. */
+.tiny-lab.tl-docked:not(.tl-tasks-open) .tl-tasks { transform: translateX(-10px); }
 .tiny-lab.tl-docked .tl-labarea { position: relative; inset: auto; flex: 1 1 0; min-width: 0; }
 .tiny-lab.tl-docked .tl-trow { padding: 8px 6px; }
 .tiny-lab.tl-docked .tl-trow-meta { font-size: 12.5px; }
