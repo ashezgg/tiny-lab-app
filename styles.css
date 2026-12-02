@@ -24,7 +24,8 @@
 	gap: 10px;
 	padding: 10px !important;
 	overflow: hidden !important;
-	background: radial-gradient(120% 80% at 70% 0%, #3b2c3c 0%, #221a26 55%, #1a1520 100%);
+	/* The forest fills the whole screen; its building sits exactly under the canvas (set from code), panels on top. */
+	background: var(--bd-url, none) var(--bd-pos, 50% 50%) / var(--bd-size, cover) no-repeat, #1f2a1b;
 	font-family: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
 	color: var(--ink);
 	user-select: none;
@@ -34,6 +35,7 @@
 .tiny-lab button:focus-visible, .tiny-lab input:focus-visible { outline: 2px solid #f2cf5b; outline-offset: 2px; }
 
 .tiny-lab .tl-stage { position: relative; transform-origin: 0 0; transition: transform 0.25s ease; }
+.tiny-lab.tl-zooming { transition: background-position 0.25s ease, background-size 0.25s ease; }
 
 .tiny-lab .tl-layer { position: absolute; inset: 0; pointer-events: none; }
 .tiny-lab .tl-layer > button { pointer-events: auto; }
@@ -600,7 +602,7 @@
 /* The lab: the building in a rounded frame, as big as fits. */
 .tiny-lab .tl-labarea { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 10px; }
 .tiny-lab .tl-fit { flex: 1 1 0; min-width: 0; min-height: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; }
-.tiny-lab .tl-frame { position: relative; flex: none; border-radius: 16px; overflow: hidden; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(247, 233, 203, 0.12); }
+.tiny-lab .tl-frame { position: relative; flex: none; overflow: hidden; }
 .tiny-lab .tl-canvas { display: block; width: 100%; height: 100%; }
 
 /* Lists from whatever was clicked float over everything, and fade when shut. */
@@ -630,7 +632,7 @@
 .tiny-lab.tl-tall .tl-meter-word, .tiny-lab.tl-tall .tl-meter-dial { display: none; }
 .tiny-lab.tl-tall .tl-proj-pill > .tl-dot:not(.tl-dot-waiting) { display: none; }
 .tiny-lab.tl-tall .tl-proj-pill { padding: 0 11px; }
-.tiny-lab.tl-tall .tl-frame { border-radius: 12px; }
+.tiny-lab.tl-tall .tl-frame { }
 .tiny-lab.tl-tall .tl-box { padding: 10px 12px 12px; font-size: 15px; border-radius: 12px; }
 .tiny-lab.tl-tall .tl-sign { font-size: 9px; padding: 1px 5px; gap: 3px; }
 .tiny-lab.tl-tall .tl-sign-pts { display: none; }
@@ -1315,3 +1317,4 @@ body.tiny-lab-app.is-popout-window .tiny-lab .tl-dock-row { padding-right: 168px
 .tiny-lab.tl-tall .tl-hub-tabs { flex-direction: row; width: 100%; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
 .tiny-lab.tl-tall .tl-hub-drawer { flex: none; min-width: 96px; }
 .tiny-lab.tl-tall .tl-hub-page { width: 100%; }
+.tiny-lab .tl-total { padding: 4px 8px 8px; font-size: 12px; font-weight: 600; color: var(--tl-ink-soft, #e9dcc0); opacity: 0.85; }
