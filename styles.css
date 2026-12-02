@@ -603,7 +603,11 @@
 .tiny-lab .tl-labarea { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 10px; }
 .tiny-lab .tl-fit { flex: 1 1 0; min-width: 0; min-height: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; }
 .tiny-lab .tl-frame { position: relative; flex: none; overflow: hidden; }
-.tiny-lab .tl-canvas { display: block; width: 100%; height: 100%; }
+/* The canvas fades out over its last 36 world px (CANVAS_EDGE in the backdrop script), so the building melts into the forest. */
+.tiny-lab .tl-canvas { display: block; width: 100%; height: 100%;
+	-webkit-mask-image: linear-gradient(to right, transparent, #000 3.35%, #000 96.65%, transparent), linear-gradient(to bottom, transparent, #000 5.03%, #000 94.97%, transparent);
+	mask-image: linear-gradient(to right, transparent, #000 3.35%, #000 96.65%, transparent), linear-gradient(to bottom, transparent, #000 5.03%, #000 94.97%, transparent);
+	-webkit-mask-composite: source-in; mask-composite: intersect; }
 
 /* Lists from whatever was clicked float over everything, and fade when shut. */
 .tiny-lab .tl-pop { z-index: 9; }
