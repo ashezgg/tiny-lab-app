@@ -869,17 +869,16 @@ body.tiny-lab-app.is-mobile .workspace > .mod-root:has(.workspace-leaf.mod-activ
 .tiny-lab .tl-chat-yn { display: flex; gap: 6px; margin-top: 6px; }
 .tiny-lab.tl-touch .tl-chat-tick > .tl-chip-s { height: 32px; padding: 0 12px; }
 
-/* ==== Wide screens: the tasks in a solid column beside the lab, dark ink on cream so every line reads ==== */
+/* ==== Wide screens: the tasks in a column beside the lab, the same see-through glass as the other panels ==== */
 .tiny-lab.tl-docked .tl-main { display: flex; gap: 12px; }
-.tiny-lab.tl-docked .tl-tasks { position: relative; order: -1; flex: none; width: clamp(300px, 30%, 440px); max-height: none; z-index: 1; background: #f0e2be; font-size: 15px; }
+.tiny-lab.tl-docked .tl-tasks { position: relative; order: -1; flex: none; width: clamp(300px, 30%, 440px); max-height: none; z-index: 1; font-size: 15px; }
 .tiny-lab.tl-docked:not(.tl-tasks-open) .tl-tasks { display: none; }
 .tiny-lab.tl-docked .tl-labarea { position: relative; inset: auto; flex: 1 1 0; min-width: 0; }
 .tiny-lab.tl-docked .tl-trow { padding: 8px 6px; }
 .tiny-lab.tl-docked .tl-trow-meta { font-size: 12.5px; }
-.tiny-lab.tl-docked .tl-after, .tiny-lab.tl-docked .tl-wait-head { color: var(--ink-soft); }
-.tiny-lab.tl-docked .tl-step-missing { border-color: rgba(51, 36, 26, 0.3); }
-.tiny-lab.tl-docked .tl-sydops-row:hover { background: rgba(51, 36, 26, 0.06); }
-.tiny-lab.tl-docked .tl-sydops-age.tl-late { color: var(--ink-red); }
+/* The words keep a soft dark edge, so they read where something bright sits behind the glass. */
+.tiny-lab .tl-panel .tl-tasklist { scrollbar-color: rgba(247, 233, 203, 0.35) transparent; text-shadow: 0 1px 2px rgba(20, 12, 8, 0.6); }
+.tiny-lab .tl-panel .tl-tasklist .tl-fold-count, .tiny-lab .tl-panel .tl-tasklist .tl-mine { text-shadow: none; }
 
 /* Drag a task's grip to put its group in your own order. */
 .tiny-lab .tl-grip { flex: none; align-self: stretch; width: 14px; margin: -4px -2px -4px 0; cursor: grab; touch-action: none; opacity: 0.35;
@@ -889,8 +888,6 @@ body.tiny-lab-app.is-mobile .workspace > .mod-root:has(.workspace-leaf.mod-activ
 .tiny-lab .tl-trow.tl-dragging { position: relative; z-index: 3; transition: none; cursor: grabbing; background: #fff7e2; box-shadow: 0 6px 16px rgba(30, 18, 10, 0.3); }
 .tiny-lab .tl-panel .tl-trow.tl-dragging { background: rgba(70, 45, 28, 0.95); }
 @media (hover: none) { .tiny-lab .tl-grip { opacity: 0.4; width: 18px; } }
-/* Upright phone: the task panel drops over the lab, but solid, so nothing shows through the words. */
-.tiny-lab.tl-tall .tl-tasks.tl-panel { background: #2b1b11; -webkit-backdrop-filter: none; backdrop-filter: none; }
 
 /* ==== The chat: paper tabs down the right edge, like notes stuck in a book; the picked chat in full under the lab ==== */
 .tiny-lab .tl-labarea { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: minmax(0, 1fr) auto; gap: 10px 0; }
@@ -929,7 +926,8 @@ body.tiny-lab-app.is-mobile .workspace > .mod-root:has(.workspace-leaf.mod-activ
 .tiny-lab .tl-cpanel {
 	position: absolute; left: 0; right: 0; bottom: 0; z-index: 4; min-height: 100%; box-sizing: border-box;
 	display: flex; flex-direction: column; gap: 6px; padding: 8px 12px 10px;
-	background: rgba(45, 28, 17, 0.93); border: 1px solid rgba(247, 233, 203, 0.22); border-radius: 14px;
+	background: rgba(45, 28, 17, 0.6); -webkit-backdrop-filter: blur(10px) saturate(1.15); backdrop-filter: blur(10px) saturate(1.15);
+	border: 1px solid rgba(247, 233, 203, 0.22); border-radius: 14px;
 	box-shadow: 0 8px 22px rgba(20, 12, 8, 0.4); transition: height 0.2s var(--ease);
 }
 .tiny-lab .tl-chead { flex: none; display: flex; align-items: center; gap: 10px; min-width: 0; }
@@ -1318,3 +1316,20 @@ body.tiny-lab-app.is-popout-window .tiny-lab .tl-dock-row { padding-right: 168px
 .tiny-lab.tl-tall .tl-hub-drawer { flex: none; min-width: 96px; }
 .tiny-lab.tl-tall .tl-hub-page { width: 100%; }
 .tiny-lab .tl-total { padding: 4px 8px 8px; font-size: 12px; font-weight: 600; color: var(--tl-ink-soft, #e9dcc0); opacity: 0.85; }
+
+/* ===== Task points: tap what a task is worth to set your own value ===== */
+.tiny-lab .tl-trow > .tl-trow-meta { overflow: visible; }
+.tiny-lab .tl-pts { display: inline; font: inherit; color: inherit; font-variant-numeric: tabular-nums; padding: 0 1px; border-bottom: 1px dotted currentColor; cursor: pointer; }
+.tiny-lab .tl-pts:hover, .tiny-lab .tl-pts:focus-visible { border-bottom-style: solid; }
+.tiny-lab .tl-pts-own { font-weight: 700; border-bottom-style: solid; }
+.tiny-lab.tl-touch .tl-pts { padding: 7px 8px; margin: -7px -6px; }
+.tiny-lab .tl-trow.tl-pts-editing > .tl-trow-meta { flex: 1 1 100%; max-width: none; white-space: normal; opacity: 1; }
+.tiny-lab .tl-pts-box { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; cursor: default; }
+.tiny-lab .tl-pts-box .tl-pts-input { flex: 0 1 120px; width: 120px; min-width: 0; height: 30px; padding: 0 9px; }
+.tiny-lab .tl-pts-box .tl-chip-s { flex: none; }
+.tiny-lab .tl-pts-hint { flex: 1 1 100%; font-size: 11.5px; line-height: 1.35; white-space: normal; }
+.tiny-lab .tl-pts-hint.tl-pts-bad { color: var(--ink-red); font-weight: 600; }
+.tiny-lab .tl-panel .tl-pts-hint.tl-pts-bad { color: #ffab8f; }
+.tiny-lab.tl-touch .tl-pts-box .tl-pts-input { height: 40px; font-size: 16px; }
+.tiny-lab.tl-touch .tl-pts-box .tl-chip-s { min-height: 40px; padding: 0 14px; }
+/* ===== end Task points ===== */
