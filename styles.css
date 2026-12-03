@@ -1340,3 +1340,14 @@ body.tiny-lab-app.is-popout-window .tiny-lab .tl-dock-row { padding-right: 168px
 .tiny-lab.tl-touch .tl-pts-box .tl-pts-input { height: 40px; font-size: 16px; }
 .tiny-lab.tl-touch .tl-pts-box .tl-chip-s { min-height: 40px; padding: 0 14px; }
 /* ===== end Task points ===== */
+
+/* The orbs' key: tiny, bottom-left of the lab's visible area, folded like a task topic until clicked. */
+.tiny-lab .tl-fit { position: relative; }
+.tiny-lab .tl-orb-key { position: absolute; z-index: 3; left: 6px; bottom: 6px; max-width: 46%; padding: 2px 6px 3px 4px; border-radius: 6px;
+	background: rgba(24, 20, 30, 0.72); color: #f3ead8; font-size: 10px; line-height: 1.35; }
+.tiny-lab .tl-orb-key[hidden] { display: none; }
+.tiny-lab .tl-orb-key-head.tl-fold { padding: 0; border-radius: 0; background: none; cursor: pointer; user-select: none; opacity: 0.85; display: flex; align-items: center; gap: 2px; }
+.tiny-lab .tl-orb-key-head:hover, .tiny-lab .tl-orb-key-head:focus-visible { opacity: 1; }
+.tiny-lab .tl-orb-key ul { list-style: none; margin: 2px 0 0; padding: 0; }
+.tiny-lab .tl-orb-key li { display: flex; align-items: center; gap: 5px; white-space: nowrap; }
+.tiny-lab .tl-orb-dot { display: inline-block; flex: none; background-repeat: no-repeat; image-rendering: pixelated; }
