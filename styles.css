@@ -197,6 +197,22 @@
 .tiny-lab .tl-rate-b.tl-on { background: #f2a51d; color: #2a1a05; box-shadow: none; }
 .tiny-lab .tl-rate-b.tl-on span { color: #4a3008; }
 .tiny-lab .tl-rate-b[disabled] { cursor: default; opacity: 0.7; }
+.tiny-lab .tl-rate-done { margin: -6px 0 12px; padding: 0 0 0 18px; font-size: 13px; line-height: 1.4; }
+.tiny-lab .tl-rate-done li { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tiny-lab .tl-rate-more { list-style: none; margin-left: -18px; color: var(--ink-soft); }
+.tiny-lab .tl-rate-note {
+	display: block; box-sizing: border-box; width: 100%; margin: 10px 0 0; padding: 8px 10px;
+	font: inherit; font-size: 14px; line-height: 1.4; color: var(--ink); resize: vertical;
+	background: rgba(255, 250, 235, 0.75); border: 1px solid rgba(58, 35, 20, 0.25); border-radius: 8px;
+}
+.tiny-lab .tl-rate-note:focus { outline: 2px solid rgba(242, 165, 29, 0.7); outline-offset: 0; }
+.tiny-lab .tl-rate-note::placeholder { color: rgba(111, 90, 64, 0.75); }
+.tiny-lab .tl-rate-foot { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+.tiny-lab .tl-rate-hint { flex: 1; font-size: 12px; color: var(--ink-soft); }
+.tiny-lab .tl-rate-save { height: 32px; padding: 0 16px; font-size: 13px; }
+.tiny-lab .tl-rate-small .tl-rate-note { font-size: 13px; }
+.tiny-lab .tl-rate-small .tl-rate-save { height: 28px; }
+.tiny-lab .tl-dd-rate-note { margin: 0 0 6px; font-size: 13px; font-style: italic; }
 .tiny-lab .tl-dd-rate { margin-top: 10px; padding-top: 8px; border-top: 1px solid rgba(58, 35, 20, 0.16); }
 .tiny-lab .tl-dd-rate-q { display: block; margin-bottom: 6px; font-size: 12px; font-weight: 600; color: var(--ink-soft); }
 .tiny-lab .tl-rate-small .tl-rate-b { min-height: 44px; }
