@@ -1104,31 +1104,10 @@ body.tiny-lab-app.is-popout-window .tiny-lab .tl-dock-row { padding-right: 168px
 /* ===== Days board (rewards panel) =====
    The last five weeks a row each, every day filled from the bottom by how much of the daily target it reached
    (--fill), target days green with a star, today ringed, and the picked day's earnings underneath. No hover boxes. */
-.tiny-lab .tl-rw > .tl-rewards { width: 460px; }
+/* Wide enough for a year of days a column per week. */
+.tiny-lab .tl-rw > .tl-rewards { width: 720px; }
 .tiny-lab .tl-days { display: flex; flex-direction: column; gap: 8px; }
 .tiny-lab .tl-days-head .tl-balance { font-weight: 600; color: #ecd6b0; }
-.tiny-lab .tl-dgrid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)) minmax(40px, auto); gap: 5px; }
-.tiny-lab .tl-dgrid-dow { font-size: 11px; font-weight: 700; text-align: center; color: #e2c9a0; opacity: 0.8; }
-.tiny-lab .tl-dc {
-	position: relative; display: block; min-width: 0; aspect-ratio: 1; min-height: 44px; overflow: hidden;
-	background: rgba(20, 12, 8, 0.38); border-radius: 7px;
-	box-shadow: inset 0 0 0 1px rgba(247, 233, 203, 0.14), inset 0 -2px 0 rgba(0, 0, 0, 0.25);
-	color: var(--wood-text); font-variant-numeric: tabular-nums;
-	transition: transform 0.15s var(--ease), box-shadow 0.15s;
-}
-.tiny-lab .tl-dc:not([disabled]):hover { transform: translateY(-2px); box-shadow: inset 0 0 0 1px rgba(247, 233, 203, 0.4), 0 3px 8px rgba(0, 0, 0, 0.35); }
-/* A rated day is filled with its rating's colour (red 1 to green 10); a day not rated yet is dashed, waiting. */
-.tiny-lab .tl-dc-rated { background: var(--rc); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18), inset 0 -3px 0 rgba(0, 0, 0, 0.25); }
-.tiny-lab .tl-dc-unrated { background: transparent; box-shadow: inset 0 0 0 1px rgba(247, 233, 203, 0.3); outline: 1px dashed rgba(247, 233, 203, 0.35); outline-offset: -4px; }
-.tiny-lab .tl-dc-future { opacity: 0.32; cursor: default; background: transparent; box-shadow: inset 0 0 0 1px rgba(247, 233, 203, 0.16); }
-.tiny-lab .tl-dc-num, .tiny-lab .tl-dc-score { position: absolute; z-index: 1; line-height: 1; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.45); }
-.tiny-lab .tl-dc-num { left: 5px; top: 4px; font-size: 11px; opacity: 0.85; white-space: nowrap; }
-.tiny-lab .tl-dc-score { left: 50%; top: 54%; transform: translate(-50%, -50%); font-size: 20px; font-weight: 800; color: #fff; }
-.tiny-lab .tl-dc-today { box-shadow: inset 0 0 0 2px #f2cf5b, 0 0 0 1px rgba(242, 207, 91, 0.35); }
-.tiny-lab .tl-dc-today .tl-dc-num { font-weight: 700; opacity: 1; color: #fff3c4; }
-.tiny-lab .tl-dc-picked { outline: 2px solid var(--wood-text); outline-offset: 2px; }
-.tiny-lab .tl-dgrid-wk { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 11px; color: #e2c9a0; font-variant-numeric: tabular-nums; }
-.tiny-lab .tl-wk { border-left: 1px solid rgba(247, 233, 203, 0.14); }
 .tiny-lab .tl-dkey { display: flex; align-items: center; justify-content: flex-end; gap: 4px; font-size: 11px; color: #e2c9a0; }
 .tiny-lab .tl-dkey { flex-wrap: wrap; gap: 2px; }
 .tiny-lab .tl-dkey-sw { width: 11px; height: 14px; border-radius: 3px; }
@@ -1146,10 +1125,6 @@ body.tiny-lab-app.is-popout-window .tiny-lab .tl-dock-row { padding-right: 168px
 .tiny-lab .tl-dd-day { font-size: 15px; }
 .tiny-lab .tl-dd-tag { padding: 0 7px; font-size: 11px; font-weight: 700; line-height: 18px; color: #3a2416; background: #f2cf5b; border-radius: 999px; }
 /* Phone: the board takes the full width, the week column narrows, the days stay finger-sized. */
-.tiny-lab.tl-tall .tl-dgrid { gap: 4px; grid-template-columns: repeat(7, minmax(0, 1fr)) minmax(32px, auto); }
-.tiny-lab.tl-touch .tl-dc { min-height: 44px; aspect-ratio: auto; }
-.tiny-lab.tl-tall .tl-dc-num { left: 4px; top: 3px; font-size: 10px; }
-@media (prefers-reduced-motion: reduce) { .tiny-lab .tl-dc, .tiny-lab .tl-dc-fill { transition: none; } }
 /* ===== To-do list: Back, and editing a task's text (rename) ===== */
 /* Back to the lab, at the head of the task list. */
 .tiny-lab .tl-back { flex: none; font: inherit; font-size: 13px; font-weight: 700; line-height: 1; padding: 6px 11px 6px 8px; border-radius: 999px; border: 1px solid rgba(51, 36, 26, 0.3); background: rgba(255, 249, 232, 0.6); color: var(--ink); cursor: pointer; }
@@ -1385,8 +1360,6 @@ body.tiny-lab-app.is-popout-window .tiny-lab .tl-dock-row { padding-right: 168px
 .tiny-lab .tl-dd-day { font-size: 16px; }
 .tiny-lab .tl-days-head .tl-days-review { margin-left: 8px; }
 /* The week's average rating, on its own colour. */
-.tiny-lab .tl-wk-avg { padding: 3px 7px; border-radius: 999px; font-size: 13px; font-weight: 800; color: #fff; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.35); }
-.tiny-lab .tl-wk-none { font-size: 14px; opacity: 0.6; }
 .tiny-lab .tl-rec-pts { min-width: 2.2em; padding: 0 6px; text-align: center; border-radius: 999px; color: #fff; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.35); }
 /* Review: months as a red-to-green heatmap of your ratings. */
 .tiny-lab .tl-pop.tl-review { max-width: min(900px, calc(100% - 16px)); }
@@ -1435,3 +1408,20 @@ body.tiny-lab-app.is-popout-window .tiny-lab .tl-dock-row { padding-right: 168px
 .tiny-lab.tl-touch .tl-yr { --yc: 16px; }
 .tiny-lab.tl-touch .tl-seg button { height: 34px; padding: 0 14px; }
 .tiny-lab.tl-touch .tl-yr-nav .tl-chip-s { width: 36px; }
+/* The days board's year: stretched across the panel with square days, scrolling only when the panel is narrower than
+   the smallest square allows (the phone, where it opens on the latest weeks). Light marks on the dark panel. */
+.tiny-lab .tl-yr-fit .tl-yr { --yc: 9px; width: 100%; gap: 2px; grid-template-rows: 14px repeat(7, auto); grid-template-columns: 14px; grid-auto-columns: minmax(var(--yc), 1fr); }
+.tiny-lab .tl-yr-fit .tl-yr-d { width: 100%; height: auto; aspect-ratio: 1; border-radius: 2px; }
+.tiny-lab .tl-yr-fit .tl-yr-dow { align-self: center; line-height: 1; }
+.tiny-lab.tl-touch .tl-yr-fit .tl-yr { --yc: 14px; }
+.tiny-lab .tl-days .tl-yr-d { background: rgba(255, 236, 205, 0.1); }
+.tiny-lab .tl-days .tl-yr-r { background: var(--rc); }
+.tiny-lab .tl-days .tl-yr-m, .tiny-lab .tl-days .tl-yr-dow, .tiny-lab .tl-days .tl-yr-sum { color: #e2c9a0; }
+.tiny-lab .tl-days .tl-yr-p { outline-color: #f7e9cb; }
+.tiny-lab .tl-days .tl-yr-t { box-shadow: 0 0 0 2px #f2cf5b; }
+.tiny-lab .tl-days .tl-yr-year { background: rgba(255, 236, 205, 0.12); color: #f7e9cb; }
+.tiny-lab .tl-days .tl-rv-bar { margin: 0; }
+.tiny-lab .tl-days .tl-yr-sum { margin: 0 0 0 auto; font-size: 12px; }
+/* "not rated" in the key looks like a day not rated: a plain blank square. */
+.tiny-lab .tl-dkey-unrated { width: 11px; box-shadow: none; outline: none; background: rgba(255, 236, 205, 0.12); }
+.tiny-lab .tl-review .tl-dkey-unrated { background: rgba(58, 35, 20, 0.13); }
