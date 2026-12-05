@@ -610,11 +610,6 @@
 .tiny-lab .tl-sub-head { display: flex; align-items: baseline; gap: 8px; margin-top: 4px; padding-top: 9px; border-top: 1px solid rgba(51, 36, 26, 0.15); }
 .tiny-lab .tl-sub-head h3 { margin: 0; font-size: 15px; font-weight: 700; color: var(--ink); }
 .tiny-lab .tl-balance { margin-left: auto; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
-.tiny-lab .tl-shop { display: flex; flex-direction: column; gap: 2px; }
-.tiny-lab .tl-shop > .tl-quiet { margin: 4px 0 0; font-size: 12px; }
-.tiny-lab .tl-reward { display: flex; align-items: center; gap: 10px; padding: 4px 0; }
-.tiny-lab .tl-reward-name { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.tiny-lab .tl-buy { min-width: 48px; }
 .tiny-lab .tl-planner { position: relative; align-self: flex-start; padding: 7px; background: rgba(51, 36, 26, 0.06); border-radius: 9px; transition: background-color 0.15s; }
 .tiny-lab .tl-planner:hover { background: rgba(51, 36, 26, 0.12); }
 .tiny-lab .tl-planner .tl-cal, .tiny-lab .tl-planner .tl-cal-week { gap: 3px; }
@@ -1418,3 +1413,25 @@ body.tiny-lab-app.is-popout-window .tiny-lab .tl-dock-row { padding-right: 168px
 .tiny-lab.tl-touch .tl-rv-grid { grid-template-columns: repeat(7, 42px); }
 .tiny-lab.tl-touch .tl-rv-day { width: 42px; height: 42px; }
 .tiny-lab.tl-touch .tl-rv-score { font-size: 18px; }
+/* Review, Year: all time a year at a time, a column per week, like a contribution graph. Colour is the rating. */
+.tiny-lab .tl-rv-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 6px 0 8px; }
+.tiny-lab .tl-yr-nav { display: flex; align-items: center; gap: 6px; }
+.tiny-lab .tl-yr-nav .tl-chip-s { width: 28px; padding: 0; justify-content: center; font-size: 16px; }
+.tiny-lab .tl-yr-year { min-width: 3em; padding: 2px 8px; text-align: center; border-radius: 6px; background: rgba(58, 35, 20, 0.1); font-variant-numeric: tabular-nums; }
+.tiny-lab .tl-seg { display: inline-flex; margin-left: auto; padding: 2px; gap: 2px; border-radius: 8px; background: rgba(58, 35, 20, 0.12); }
+.tiny-lab .tl-seg button { height: 26px; padding: 0 12px; border: 0; border-radius: 6px; background: transparent; box-shadow: none; color: var(--ink-soft); font-weight: 700; font-size: 13px; cursor: pointer; }
+.tiny-lab .tl-seg button.tl-on { background: rgba(58, 35, 20, 0.82); color: #f7e9cb; }
+.tiny-lab .tl-yr-sum { margin: 0 0 6px; font-size: 12.5px; }
+.tiny-lab .tl-yr-wrap { overflow-x: auto; padding: 2px 2px 6px; }
+.tiny-lab .tl-yr { --yc: 12px; display: grid; grid-auto-flow: column; grid-template-rows: 14px repeat(7, var(--yc)); grid-auto-columns: var(--yc); gap: 3px; width: max-content; }
+.tiny-lab .tl-yr-m { font-size: 10px; line-height: 14px; white-space: nowrap; overflow: visible; color: var(--ink-soft); }
+.tiny-lab .tl-yr-dow { font-size: 9px; line-height: var(--yc); text-align: center; color: var(--ink-soft); }
+.tiny-lab .tl-yr-d { display: block; width: var(--yc); height: var(--yc); min-height: 0; padding: 0; border: 0; border-radius: 3px; background: rgba(58, 35, 20, 0.13); box-shadow: none; cursor: pointer; transition: transform 0.1s var(--ease); }
+.tiny-lab .tl-yr-d:not([disabled]):hover { transform: scale(1.35); }
+.tiny-lab .tl-yr-r { background: var(--rc); }
+.tiny-lab .tl-yr-f { opacity: 0.4; cursor: default; }
+.tiny-lab .tl-yr-t { box-shadow: 0 0 0 2px #c98a10; }
+.tiny-lab .tl-yr-p { outline: 2px solid var(--ink); outline-offset: 1px; }
+.tiny-lab.tl-touch .tl-yr { --yc: 16px; }
+.tiny-lab.tl-touch .tl-seg button { height: 34px; padding: 0 14px; }
+.tiny-lab.tl-touch .tl-yr-nav .tl-chip-s { width: 36px; }
