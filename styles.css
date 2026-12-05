@@ -208,7 +208,6 @@
 .tiny-lab .tl-rate-hint { flex: 1; font-size: 12px; color: var(--ink-soft); }
 .tiny-lab .tl-rate-save { height: 32px; padding: 0 16px; font-size: 13px; }
 .tiny-lab .tl-rate-cancel { height: 28px; }
-.tiny-lab .tl-dd-rate-chip { padding: 3px 9px; border-radius: 999px; font-size: 13px; font-weight: 700; color: #fff; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.35); font-variant-numeric: tabular-nums; }
 
 .tiny-lab .tl-task { display: flex; align-items: baseline; gap: 10px; padding: 7px 0; border-bottom: 1px solid rgba(51, 36, 26, 0.14); cursor: pointer; }
 .tiny-lab .tl-task .tl-check { position: relative; top: 2px; }
@@ -1355,7 +1354,6 @@ body.tiny-lab-app.is-popout-window .tiny-lab .tl-dock-row { padding-right: 168px
 .tiny-lab .tl-did-words { margin: 0; padding: 10px 12px; font-size: 15px; white-space: pre-wrap; background: rgba(255, 250, 235, 0.6); border-left: 4px solid rgba(242, 165, 29, 0.8); border-radius: 6px; }
 .tiny-lab .tl-did-later { margin: 0; font-size: 12.5px; }
 .tiny-lab .tl-rate-q { display: block; margin: 0 0 6px; font-size: 13px; font-weight: 700; color: var(--ink-soft); }
-.tiny-lab .tl-dd-rate-chip { margin-left: auto; padding: 3px 10px; border-radius: 999px; font-size: 13px; font-weight: 700; color: #fff; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.35); font-variant-numeric: tabular-nums; }
 .tiny-lab .tl-dd { gap: 10px; padding: 12px 14px 14px; }
 .tiny-lab .tl-dd-day { font-size: 16px; }
 .tiny-lab .tl-days-head .tl-days-review { margin-left: 8px; }
@@ -1403,7 +1401,7 @@ body.tiny-lab-app.is-popout-window .tiny-lab .tl-dock-row { padding-right: 168px
 .tiny-lab .tl-yr-d:not([disabled]):hover { transform: scale(1.35); }
 .tiny-lab .tl-yr-r { background: var(--rc); }
 .tiny-lab .tl-yr-f { opacity: 0.4; cursor: default; }
-.tiny-lab .tl-yr-t { box-shadow: 0 0 0 2px #c98a10; }
+.tiny-lab .tl-yr-t { outline: 2px solid var(--ink); outline-offset: 1px; }
 .tiny-lab .tl-yr-p { outline: 2px solid var(--ink); outline-offset: 1px; }
 .tiny-lab.tl-touch .tl-yr { --yc: 16px; }
 .tiny-lab.tl-touch .tl-seg button { height: 34px; padding: 0 14px; }
@@ -1417,11 +1415,17 @@ body.tiny-lab-app.is-popout-window .tiny-lab .tl-dock-row { padding-right: 168px
 .tiny-lab .tl-days .tl-yr-d { background: rgba(255, 236, 205, 0.1); }
 .tiny-lab .tl-days .tl-yr-r { background: var(--rc); }
 .tiny-lab .tl-days .tl-yr-m, .tiny-lab .tl-days .tl-yr-dow, .tiny-lab .tl-days .tl-yr-sum { color: #e2c9a0; }
-.tiny-lab .tl-days .tl-yr-p { outline-color: #f7e9cb; }
-.tiny-lab .tl-days .tl-yr-t { box-shadow: 0 0 0 2px #f2cf5b; }
+.tiny-lab .tl-days .tl-yr-p { outline-color: #fff; }
+.tiny-lab .tl-days .tl-yr-t { outline: 2px solid #fff; }
 .tiny-lab .tl-days .tl-yr-year { background: rgba(255, 236, 205, 0.12); color: #f7e9cb; }
 .tiny-lab .tl-days .tl-rv-bar { margin: 0; }
 .tiny-lab .tl-days .tl-yr-sum { margin: 0 0 0 auto; font-size: 12px; }
 /* "not rated" in the key looks like a day not rated: a plain blank square. */
 .tiny-lab .tl-dkey-unrated { width: 11px; box-shadow: none; outline: none; background: rgba(255, 236, 205, 0.12); }
 .tiny-lab .tl-review .tl-dkey-unrated { background: rgba(58, 35, 20, 0.13); }
+/* A day's score, the big number at the front of its head, on the day's own colour. */
+.tiny-lab .tl-dd-head { align-items: center; }
+.tiny-lab .tl-dd-score { order: -1; display: grid; grid-template-columns: auto auto; align-items: baseline; justify-content: center; column-gap: 1px; min-width: 66px; padding: 7px 10px 6px; border-radius: 10px; background: var(--rc); color: #fff; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.35); font-variant-numeric: tabular-nums; line-height: 1; }
+.tiny-lab .tl-dd-num { font-size: 34px; font-weight: 800; }
+.tiny-lab .tl-dd-of { font-size: 13px; font-weight: 700; opacity: 0.85; }
+.tiny-lab .tl-dd-word { grid-column: 1 / -1; margin-top: 3px; text-align: center; font-size: 12px; font-weight: 700; }
