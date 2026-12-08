@@ -6,9 +6,10 @@
 <meta name="apple-mobile-web-app-title" content="Tiny Lab"><meta name="theme-color" content="#111111">
 <title>Tiny Lab</title>
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" sizes="180x180" href="icon-180.png?v=34c601f5"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=34c601f5"><link rel="stylesheet" href="styles.css">
-<style>html,body{margin:0;height:100%;background:#111;overflow:hidden;color:#eee;font:15px system-ui,-apple-system,sans-serif}
+<style>:root{--status-b:max(4px,calc(env(safe-area-inset-bottom,0px) - 14px));--tl-st:env(safe-area-inset-top,0px);--tl-sr:env(safe-area-inset-right,0px);--tl-sb:calc(var(--status-b) + 24px);--tl-sl:env(safe-area-inset-left,0px)}
+html,body{margin:0;height:100%;background:#111;overflow:hidden;color:#eee;font:15px system-ui,-apple-system,sans-serif}
 #lab{width:100vw;height:100vh;height:100dvh}
-#status{position:fixed;left:8px;bottom:calc(6px + env(safe-area-inset-bottom));z-index:60;font-size:11px;color:#aaa;background:#000a;padding:2px 8px;border-radius:10px}
+#status{position:fixed;left:max(8px,var(--tl-sl));bottom:var(--status-b);z-index:60;font-size:11px;color:#aaa;background:#000a;padding:2px 8px;border-radius:10px}
 #status a{color:#aaa}#status.tl-web-offline{color:#f2a51d}
 #toasts{position:fixed;left:16px;right:16px;bottom:calc(32px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:8px;z-index:50}
 .tl-app-toast{background:#2a2a2a;color:#eee;padding:8px 12px;border-radius:6px;font-size:13px;box-shadow:0 2px 8px #0008}

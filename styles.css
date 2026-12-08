@@ -22,7 +22,8 @@
 	display: flex;
 	flex-direction: column;
 	gap: 10px;
-	padding: 10px !important;
+	/* --tl-s*: what the phone's clock, notch and home bar cover (set by the phone app's page, 0 everywhere else). */
+	padding: max(10px, var(--tl-st, 0px)) max(10px, var(--tl-sr, 0px)) max(10px, var(--tl-sb, 0px)) max(10px, var(--tl-sl, 0px)) !important;
 	overflow: hidden !important;
 	/* The forest fills the whole screen; its building sits exactly under the canvas (set from code), panels on top. */
 	background: var(--bd-url, none) var(--bd-pos, 50% 50%) / var(--bd-size, cover) no-repeat, #1f2a1b;
@@ -168,7 +169,7 @@
 /* Rating the day: a card over the lab in the morning (yesterday) and from 9pm (today) */
 .tiny-lab .tl-rate-wrap {
 	position: absolute; inset: 0; z-index: 30;
-	display: flex; align-items: center; justify-content: center; padding: 16px;
+	display: flex; align-items: center; justify-content: center; padding: max(16px, var(--tl-st, 0px)) max(16px, var(--tl-sr, 0px)) max(16px, var(--tl-sb, 0px)) max(16px, var(--tl-sl, 0px));
 	background: rgba(20, 12, 8, 0.38);
 	animation: tl-fade 0.2s var(--ease);
 }
@@ -614,7 +615,7 @@
 .tiny-lab .tl-planner .tl-cal, .tiny-lab .tl-planner .tl-cal-week { gap: 3px; }
 .tiny-lab .tl-planner .tl-cal-day { width: 11px; height: 11px; }
 .tiny-lab .tl-records { margin-bottom: 10px; }
-.tiny-lab .tl-rec-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.tiny-lab .tl-rec-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
 .tiny-lab .tl-rec { list-style: none; margin: 0; padding: 0; font-size: 12px; }
 .tiny-lab .tl-rec-title { font-weight: 700; opacity: 0.8; margin-bottom: 2px; }
 .tiny-lab .tl-rec-row { display: flex; gap: 6px; padding: 1px 4px; border-radius: 4px; }
@@ -659,7 +660,10 @@
 .tiny-lab.tl-touch .tl-chip { height: 44px; }
 
 /* Upright phone: the bar, the lab under it, the panels over the lab. */
-.tiny-lab.tl-tall { padding: 8px !important; gap: 8px; }
+/* A tall phone is taller than the forest picture: its trees carry on instead of stopping at a plain strip. */
+.tiny-lab.tl-tall { padding: max(8px, var(--tl-st, 0px)) max(8px, var(--tl-sr, 0px)) max(8px, var(--tl-sb, 0px)) max(8px, var(--tl-sl, 0px)) !important; gap: 8px; background-repeat: repeat-y; }
+/* Behind the phone's clock the forest fades to dark, so the clock reads. Nothing where there is no clock over the page. */
+.tiny-lab.tl-tall::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: calc(var(--tl-st, 0px) * 1.5); background: linear-gradient(to bottom, #141d10 25%, transparent); pointer-events: none; }
 .tiny-lab.tl-tall .tl-top { padding: 5px 6px; gap: 6px; }
 .tiny-lab.tl-tall .tl-brand, .tiny-lab.tl-tall .tl-top-gap { display: none; }
 .tiny-lab.tl-tall .tl-askbtn { width: 100%; max-width: none; }
@@ -768,7 +772,12 @@
 /* Upright phone: the panels span the width. */
 .tiny-lab.tl-tall .tl-tasks { right: 0; width: auto; }
 .tiny-lab.tl-tall .tl-rw { position: static; }
-.tiny-lab.tl-tall .tl-rw > .tl-rewards { left: 0; right: 0; width: auto; max-width: none; }
+/* Upright they drop over the open list, not the forest: no list showing through the words. */
+.tiny-lab.tl-tall .tl-rw > .tl-rewards { left: 0; right: 0; width: auto; max-width: none; background: #2d1c11; }
+/* Sideways phone: they are wider than the room to the right of their button, so they hang from the end of the bar. */
+.tiny-lab.tl-touch.tl-docked .tl-rw { position: static; }
+.tiny-lab.tl-touch.tl-docked .tl-rw > .tl-rewards { left: auto; right: 0; max-width: 100%; background: #2d1c11; }
+.tiny-lab.tl-tall .tl-rec-cols { grid-template-columns: minmax(0, 1fr); }
 .tiny-lab.tl-tall .tl-tab { padding: 0 9px; }
 .tiny-lab.tl-tall .tl-rw-pts, .tiny-lab.tl-tall .tl-tab .tl-askbtn-arrow { display: none; }
 .tiny-lab.tl-touch .tl-tab { height: 40px; }
@@ -777,6 +786,10 @@
 /* Upright phone: two rows in the bar, Ask the lab across the second. */
 .tiny-lab.tl-tall .tl-top { flex-wrap: wrap; row-gap: 6px; }
 .tiny-lab.tl-tall .tl-top-gap { display: block; }
+.tiny-lab.tl-tall .tl-projects { position: static; }
+.tiny-lab.tl-tall .tl-projects > .tl-proj-list { left: 0; right: 0; width: auto; max-width: none; background: #2d1c11; }
+/* The open list says how many tasks itself: without the count beside it the bar stays one row. */
+.tiny-lab.tl-tall.tl-tasks-open .tl-tasks-btn > .tl-tab-count { display: none; }
 .tiny-lab .tl-askbtn { overflow: hidden; }
 
 /* Steps in order: what waits on earlier steps sits below, dimmed, saying what it waits on. */
@@ -1003,9 +1016,10 @@ body.tiny-lab-app.is-mobile .workspace > .mod-root:has(.workspace-leaf.mod-activ
 .tiny-lab.tl-tall .tl-note:hover { transform: rotate(0deg); }
 .tiny-lab.tl-tall .tl-note.tl-on { transform: translateY(-6px) rotate(0deg); }
 .tiny-lab.tl-tall .tl-dock-space { height: clamp(90px, 18vh, 160px); }
+.tiny-lab.tl-tall .tl-dock-shut .tl-dock-space { height: auto; }
 .tiny-lab.tl-tall .tl-cpanel { padding: 6px 9px 8px; border-radius: 12px; }
-.tiny-lab.tl-tall .tl-chead-meta { display: none; }
-.tiny-lab.tl-tall .tl-dock-extras { display: none; }
+.tiny-lab.tl-tall .tl-chead-meta, .tiny-lab.tl-touch.tl-compact .tl-chead-meta { display: none; }
+.tiny-lab.tl-tall .tl-dock-extras, .tiny-lab.tl-touch.tl-compact .tl-dock-extras { display: none; }
 .tiny-lab.tl-touch .tl-note { min-height: 44px; }
 
 /* Percent complete: a bar that fills, with the number on it. */
@@ -1188,6 +1202,9 @@ body.tiny-lab-app.is-popout-window .tiny-lab .tl-dock-row { padding-right: 168px
 .tiny-lab .tl-note-tool:hover { color: rgba(51, 36, 26, 1); background: rgba(255, 250, 235, 1); }
 @media (hover: none) { .tiny-lab .tl-note-tools { opacity: 0.75; } }
 .tiny-lab.tl-touch .tl-note-tool { font-size: 14px; padding: 6px 7px; }
+/* On a phone ✎ and ✕ always show, so they sit beside the kind of chat, never over its name. */
+.tiny-lab.tl-touch .tl-note-kind { order: -1; line-height: 20px; margin-right: 52px; }
+.tiny-lab.tl-touch.tl-tall .tl-note { width: 136px; }
 .tiny-lab .tl-note-input { font: inherit; font-weight: 600; text-align: left; cursor: text; }
 
 /* ---- Phase 3: one inbox at the front desk. Counts: red while an approval waits, amber for replies only, none at zero. */
@@ -1230,6 +1247,7 @@ body.tiny-lab-app.is-popout-window .tiny-lab .tl-dock-row { padding-right: 168px
 .tiny-lab.tl-touch .tl-ibox-row { min-height: 44px; align-items: center; }
 .tiny-lab.tl-touch .tl-ibox-pick, .tiny-lab.tl-touch .tl-ibox-send .tl-btn { min-height: 44px; }
 .tiny-lab .tl-ibox .tl-card { max-width: none; }
+.tiny-lab .tl-ibox .tl-card > .tl-meta { white-space: normal; }
 
 /* ---- Phase 4: the Archive. The desk's panel has two tabs (Inbox, Archive); the Archive shows a drawer per page on
    the left, each with a fill meter, and the open page's facts on the right as index cards. */
@@ -1311,7 +1329,8 @@ body.tiny-lab-app.is-popout-window .tiny-lab .tl-dock-row { padding-right: 168px
 .tiny-lab .tl-pts { display: inline; font: inherit; color: inherit; font-variant-numeric: tabular-nums; padding: 0 1px; border-bottom: 1px dotted currentColor; cursor: pointer; }
 .tiny-lab .tl-pts:hover, .tiny-lab .tl-pts:focus-visible { border-bottom-style: solid; }
 .tiny-lab .tl-pts-own { font-weight: 700; border-bottom-style: solid; }
-.tiny-lab.tl-touch .tl-pts { padding: 7px 8px; margin: -7px -6px; }
+.tiny-lab.tl-touch .tl-pts { position: relative; }
+.tiny-lab.tl-touch .tl-pts::after { content: ''; position: absolute; inset: -9px -8px; }
 .tiny-lab .tl-trow.tl-pts-editing > .tl-trow-meta { flex: 1 1 100%; max-width: none; white-space: normal; opacity: 1; }
 .tiny-lab .tl-pts-box { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; cursor: default; }
 .tiny-lab .tl-pts-box .tl-pts-input { flex: 0 1 120px; width: 120px; min-width: 0; height: 30px; padding: 0 9px; }
@@ -1353,6 +1372,7 @@ body.tiny-lab-app.is-popout-window .tiny-lab .tl-dock-row { padding-right: 168px
 .tiny-lab .tl-did-none { color: var(--ink-soft); font-style: italic; }
 .tiny-lab .tl-did-words { margin: 0; padding: 10px 12px; font-size: 15px; white-space: pre-wrap; background: rgba(255, 250, 235, 0.6); border-left: 4px solid rgba(242, 165, 29, 0.8); border-radius: 6px; }
 .tiny-lab .tl-did-later { margin: 0; font-size: 12.5px; }
+.tiny-lab .tl-dd .tl-did-later { color: var(--ink-soft); }
 .tiny-lab .tl-rate-q { display: block; margin: 0 0 6px; font-size: 13px; font-weight: 700; color: var(--ink-soft); }
 .tiny-lab .tl-dd { gap: 10px; padding: 12px 14px 14px; }
 .tiny-lab .tl-dd-day { font-size: 16px; }
