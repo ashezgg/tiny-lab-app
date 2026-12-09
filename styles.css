@@ -438,6 +438,7 @@
 /* The tokens panel */
 .tiny-lab .tl-use { display: grid; grid-template-columns: 240px 270px; column-gap: 28px; }
 .tiny-lab .tl-pop.tl-soft .tl-use h4:first-child { margin-top: 8px; }
+.tiny-lab .tl-use-note { margin: 6px 0 2px; }
 .tiny-lab .tl-use-days { display: flex; align-items: flex-end; gap: 8px; height: 84px; margin-top: 8px; border-bottom: 1px solid rgba(51, 36, 26, 0.35); }
 .tiny-lab .tl-use-day { flex: 1 1 0; min-width: 0; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: stretch; }
 .tiny-lab .tl-use-val { font-size: 10px; line-height: 1.4; text-align: center; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
@@ -449,6 +450,7 @@
 .tiny-lab .tl-use-names > span { flex: 1 1 0; }
 .tiny-lab .tl-use-row { display: flex; align-items: center; gap: 10px; padding: 3px 0; }
 .tiny-lab .tl-use-name { flex: none; width: 108px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tiny-lab.tl-touch .tl-use-name { width: 132px; }
 .tiny-lab .tl-use-track { flex: 1 1 0; height: 6px; background: rgba(51, 36, 26, 0.14); border-radius: 99px; overflow: hidden; }
 .tiny-lab .tl-use-track > span { display: block; height: 100%; background: rgba(147, 98, 58, 0.85); border-radius: 99px; }
 .tiny-lab .tl-use-label { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
