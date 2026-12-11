@@ -1465,4 +1465,5 @@ body.tiny-lab-app.is-popout-window .tiny-lab .tl-dock-row { padding-right: 168px
 .tiny-lab .tl-streak { display: flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 14px; color: #fff; font-weight: 600; }
 .tiny-lab .tl-streak-on { background: hsl(120 45% 38%); }
 .tiny-lab .tl-streak-off { background: hsl(4 58% 44%); }
+.tiny-lab .tl-scroll { background: hsl(220 12% 40%); }
 .tiny-lab .tl-streak-num { font-size: 20px; font-variant-numeric: tabular-nums; }
