@@ -514,7 +514,7 @@
 	background: rgba(147, 98, 58, 0.4); color: var(--wood-text);
 	border: 1px solid rgba(247, 233, 203, 0.24); border-radius: 9px;
 }
-.tiny-lab .tl-projects > .tl-proj-list { position: absolute; right: 0; top: calc(100% + 10px); width: 340px; max-width: calc(100vw - 28px); max-height: 60vh; overflow-y: auto; z-index: 7; background: rgba(45, 28, 17, 0.86); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+.tiny-lab .tl-projects > .tl-proj-list { position: absolute; right: 0; top: calc(100% + 10px); width: 340px; max-width: calc(100vw - 28px); max-height: min(60vh, var(--tl-drop, 60vh)); overflow-y: auto; z-index: 7; background: rgba(45, 28, 17, 0.86); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
 .tiny-lab .tl-proj { padding: 5px 8px; }
 
 /* Below the bar: the lab fills the rest; the panels float over it. */
@@ -732,7 +732,7 @@
 .tiny-lab .tl-tasks { position: absolute; left: 0; top: 0; z-index: 5; width: clamp(320px, 34%, 480px); max-height: 100%; }
 .tiny-lab .tl-tasks .tl-tasklist { flex: 1 1 auto; min-height: 0; }
 .tiny-lab:not(.tl-tasks-open) .tl-tasks, .tiny-lab .tl-rw:not(.tl-open) > .tl-rewards { opacity: 0; visibility: hidden; transform: translateY(-8px); pointer-events: none; }
-.tiny-lab .tl-rw > .tl-rewards { background: rgba(45, 28, 17, 0.88); position: absolute; left: 0; top: calc(100% + 10px); z-index: 7; width: 340px; max-width: calc(100vw - 28px); max-height: 75vh; overflow-y: auto; overscroll-behavior: contain; }
+.tiny-lab .tl-rw > .tl-rewards { background: rgba(45, 28, 17, 0.88); position: absolute; left: 0; top: calc(100% + 10px); z-index: 7; width: 340px; max-width: calc(100vw - 28px); max-height: min(75vh, var(--tl-drop, 75vh)); overflow-y: auto; overscroll-behavior: contain; }
 
 /* Light ink on the dark glass */
 .tiny-lab .tl-panel .tl-box-count { color: #ecd6b0; background: rgba(247, 233, 203, 0.14); }
