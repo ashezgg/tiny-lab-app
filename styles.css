@@ -1453,11 +1453,14 @@ body.tiny-lab-app.is-popout-window .tiny-lab .tl-dock-row { padding-right: 168px
 .tiny-lab .tl-cal-ring circle { fill: none; stroke-width: 5; stroke-linecap: round; }
 .tiny-lab .tl-cal-track { stroke: rgba(51, 36, 26, 0.12); }
 .tiny-lab .tl-cal-fill { stroke: #33241a; }
-.tiny-lab .tl-cal-hit .tl-cal-fill { stroke: hsl(120 45% 38%); }
-.tiny-lab .tl-cal-over .tl-cal-fill { stroke: hsl(4 58% 44%); }
+.tiny-lab .tl-cal-green .tl-cal-fill { stroke: hsl(120 45% 38%); }
+.tiny-lab .tl-cal-yellow .tl-cal-fill { stroke: hsl(42 85% 46%); }
+.tiny-lab .tl-cal-red .tl-cal-fill { stroke: hsl(4 58% 44%); }
 .tiny-lab .tl-cal-text { display: flex; flex-direction: column; line-height: 1.2; }
 .tiny-lab .tl-cal-num { font-size: 20px; font-variant-numeric: tabular-nums; }
-.tiny-lab .tl-cal-hit .tl-cal-num { color: hsl(120 45% 32%); }
+.tiny-lab .tl-cal-green .tl-cal-num { color: hsl(120 45% 32%); }
+.tiny-lab .tl-cal-yellow .tl-cal-num { color: hsl(38 80% 34%); }
+.tiny-lab .tl-cal-red .tl-cal-num { color: hsl(4 58% 40%); }
 .tiny-lab .tl-cal-text .tl-quiet { font-size: 12px; font-style: normal; }
 .tiny-lab .tl-streak { display: flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 14px; color: #fff; font-weight: 600; }
 .tiny-lab .tl-streak-on { background: hsl(120 45% 38%); }
