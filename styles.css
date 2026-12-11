@@ -67,7 +67,6 @@
 	transition: transform 0.2s var(--ease), background-color 0.2s;
 }
 .tiny-lab.tl-zoomed .tl-sign { transform: rotate(var(--tilt, 0deg)) scale(var(--iz, 1)); transform-origin: 0 0; }
-.tiny-lab .tl-sign-pts { font-weight: 400; opacity: 0.85; font-variant-numeric: tabular-nums; }
 .tiny-lab .tl-sign-due { font-weight: 400; background: rgba(240, 226, 190, 0.92); color: var(--ink); padding: 0 calc(var(--u) * 3); border-radius: 999px; }
 .tiny-lab .tl-sign-due.tl-late { background: var(--ink-red); color: #fff3e2; }
 
@@ -607,8 +606,6 @@
 .tiny-lab .tl-meter-head .tl-meta { font-size: 12px; white-space: normal; text-align: right; }
 .tiny-lab .tl-track { display: block; height: 9px; margin-top: 4px; background: rgba(51, 36, 26, 0.13); border-radius: 99px; overflow: hidden; }
 .tiny-lab .tl-track-fill { display: block; height: 100%; background: #93623a; border-radius: 99px; transition: width 0.5s var(--ease); }
-.tiny-lab .tl-today-bar .tl-track-fill { background: #f2a51d; }
-.tiny-lab .tl-hit .tl-track-fill { background: #56963a; }
 .tiny-lab .tl-sub-head { display: flex; align-items: baseline; gap: 8px; margin-top: 4px; padding-top: 9px; border-top: 1px solid rgba(51, 36, 26, 0.15); }
 .tiny-lab .tl-sub-head h3 { margin: 0; font-size: 15px; font-weight: 700; color: var(--ink); }
 .tiny-lab .tl-balance { margin-left: auto; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
@@ -623,7 +620,7 @@
 .tiny-lab .tl-rec-row { display: flex; gap: 6px; padding: 1px 4px; border-radius: 4px; }
 .tiny-lab .tl-rec-place { width: 2.2em; opacity: 0.6; }
 .tiny-lab .tl-rec-when { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.tiny-lab .tl-rec-pts { font-variant-numeric: tabular-nums; font-weight: 700; }
+.tiny-lab .tl-rec-score { font-variant-numeric: tabular-nums; font-weight: 700; }
 .tiny-lab .tl-rec-best .tl-rec-place { color: #e0a526; opacity: 1; font-weight: 700; }
 .tiny-lab .tl-rec-now { background: rgba(242, 193, 78, 0.22); }
 .tiny-lab .tl-trophies { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -678,7 +675,6 @@
 .tiny-lab.tl-tall .tl-frame { }
 .tiny-lab.tl-tall .tl-box { padding: 10px 12px 12px; font-size: 15px; border-radius: 12px; }
 .tiny-lab.tl-tall .tl-sign { font-size: 9px; padding: 1px 5px; gap: 3px; }
-.tiny-lab.tl-tall .tl-sign-pts { display: none; }
 .tiny-lab.tl-tall .tl-tag { font-size: 9px; }
 .tiny-lab.tl-tall .tl-board { left: auto; top: auto; right: 6px; bottom: 6px; width: auto; height: auto; }
 .tiny-lab.tl-tall .tl-pin, .tiny-lab.tl-tall .tl-pin-more { display: none; }
@@ -725,7 +721,6 @@
 .tiny-lab .tl-tab:hover, .tiny-lab .tl-tab[aria-expanded='true'] { background: rgba(170, 118, 72, 0.85); }
 .tiny-lab .tl-tab[aria-expanded='true'] .tl-askbtn-arrow { border-top-width: 0; border-bottom: 5px solid var(--wood-text); }
 .tiny-lab .tl-tab-count { padding: 0 7px; font-size: 12px; line-height: 18px; background: rgba(20, 12, 8, 0.4); border-radius: 999px; }
-.tiny-lab .tl-rw-pts { font-weight: 400; color: #ecd6b0; }
 .tiny-lab .tl-rw { position: relative; flex: none; }
 
 .tiny-lab .tl-panel {
@@ -763,8 +758,6 @@
 .tiny-lab .tl-panel .tl-mine.tl-on { background: #f2a51d; border-color: #f2a51d; color: #2a1a05; }
 .tiny-lab .tl-panel .tl-track { background: rgba(247, 233, 203, 0.16); }
 .tiny-lab .tl-panel .tl-track-fill { background: #d8a46c; }
-.tiny-lab .tl-panel .tl-today-bar .tl-track-fill { background: #f2a51d; }
-.tiny-lab .tl-panel .tl-hit .tl-track-fill { background: #7cc35a; }
 .tiny-lab .tl-panel .tl-sub-head { border-top-color: rgba(247, 233, 203, 0.18); }
 .tiny-lab .tl-panel .tl-planner { background: rgba(247, 233, 203, 0.08); }
 .tiny-lab .tl-panel .tl-planner:hover { background: rgba(247, 233, 203, 0.16); }
@@ -781,7 +774,7 @@
 .tiny-lab.tl-touch.tl-docked .tl-rw > .tl-rewards { left: auto; right: 0; max-width: 100%; background: #2d1c11; }
 .tiny-lab.tl-tall .tl-rec-cols { grid-template-columns: minmax(0, 1fr); }
 .tiny-lab.tl-tall .tl-tab { padding: 0 9px; }
-.tiny-lab.tl-tall .tl-rw-pts, .tiny-lab.tl-tall .tl-tab .tl-askbtn-arrow { display: none; }
+.tiny-lab.tl-tall .tl-tab .tl-askbtn-arrow { display: none; }
 .tiny-lab.tl-touch .tl-tab { height: 40px; }
 @media (prefers-reduced-motion: reduce) { .tiny-lab .tl-panel { transition: none; } }
 
@@ -1326,23 +1319,7 @@ body.tiny-lab-app.is-popout-window .tiny-lab .tl-dock-row { padding-right: 168px
 .tiny-lab.tl-tall .tl-hub-page { width: 100%; }
 .tiny-lab .tl-total { padding: 4px 8px 8px; font-size: 12px; font-weight: 600; color: var(--tl-ink-soft, #e9dcc0); opacity: 0.85; }
 
-/* ===== Task points: tap what a task is worth to set your own value ===== */
 .tiny-lab .tl-trow > .tl-trow-meta { overflow: visible; }
-.tiny-lab .tl-pts { display: inline; font: inherit; color: inherit; font-variant-numeric: tabular-nums; padding: 0 1px; border-bottom: 1px dotted currentColor; cursor: pointer; }
-.tiny-lab .tl-pts:hover, .tiny-lab .tl-pts:focus-visible { border-bottom-style: solid; }
-.tiny-lab .tl-pts-own { font-weight: 700; border-bottom-style: solid; }
-.tiny-lab.tl-touch .tl-pts { position: relative; }
-.tiny-lab.tl-touch .tl-pts::after { content: ''; position: absolute; inset: -9px -8px; }
-.tiny-lab .tl-trow.tl-pts-editing > .tl-trow-meta { flex: 1 1 100%; max-width: none; white-space: normal; opacity: 1; }
-.tiny-lab .tl-pts-box { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; cursor: default; }
-.tiny-lab .tl-pts-box .tl-pts-input { flex: 0 1 120px; width: 120px; min-width: 0; height: 30px; padding: 0 9px; }
-.tiny-lab .tl-pts-box .tl-chip-s { flex: none; }
-.tiny-lab .tl-pts-hint { flex: 1 1 100%; font-size: 11.5px; line-height: 1.35; white-space: normal; }
-.tiny-lab .tl-pts-hint.tl-pts-bad { color: var(--ink-red); font-weight: 600; }
-.tiny-lab .tl-panel .tl-pts-hint.tl-pts-bad { color: #ffab8f; }
-.tiny-lab.tl-touch .tl-pts-box .tl-pts-input { height: 40px; font-size: 16px; }
-.tiny-lab.tl-touch .tl-pts-box .tl-chip-s { min-height: 40px; padding: 0 14px; }
-/* ===== end Task points ===== */
 
 /* The orbs' key: tiny, bottom-left of the lab's visible area, folded like a task topic until clicked. */
 .tiny-lab .tl-fit { position: relative; }
@@ -1380,7 +1357,7 @@ body.tiny-lab-app.is-popout-window .tiny-lab .tl-dock-row { padding-right: 168px
 .tiny-lab .tl-dd-day { font-size: 16px; }
 .tiny-lab .tl-days-head .tl-days-review { margin-left: 8px; }
 /* The week's average rating, on its own colour. */
-.tiny-lab .tl-rec-pts { min-width: 2.2em; padding: 0 6px; text-align: center; border-radius: 999px; color: #fff; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.35); }
+.tiny-lab .tl-rec-score { min-width: 2.2em; padding: 0 6px; text-align: center; border-radius: 999px; color: #fff; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.35); }
 /* Review: months as a red-to-green heatmap of your ratings. */
 .tiny-lab .tl-pop.tl-review { max-width: min(900px, calc(100% - 16px)); }
 .tiny-lab .tl-review .tl-dkey { justify-content: flex-start; margin: 6px 0 10px; color: var(--ink-soft); }
@@ -1451,3 +1428,38 @@ body.tiny-lab-app.is-popout-window .tiny-lab .tl-dock-row { padding-right: 168px
 .tiny-lab .tl-dd-num { font-size: 34px; font-weight: 800; }
 .tiny-lab .tl-dd-of { font-size: 13px; font-weight: 700; opacity: 0.85; }
 .tiny-lab .tl-dd-word { grid-column: 1 / -1; margin-top: 3px; text-align: center; font-size: 12px; font-weight: 700; }
+
+/* ===== Your days: how the last 7 and 30 went, and the rating guide ===== */
+.tiny-lab .tl-rw-avg { margin-left: 2px; padding: 0 7px; border-radius: 99px; color: #fff; font-size: 12px; font-weight: 700; line-height: 18px; font-variant-numeric: tabular-nums; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.35); }
+.tiny-lab .tl-meter-head .tl-form-label { flex: none; font-size: 13px; }
+.tiny-lab .tl-meter-head .tl-form-val { font-variant-numeric: tabular-nums; }
+.tiny-lab .tl-meter-head .tl-meta { margin-left: auto; }
+.tiny-lab p.tl-rate-hint { margin: 8px 0 0; min-height: 2.7em; font-size: 13px; line-height: 1.35; }
+.tiny-lab .tl-rate-foot { justify-content: flex-end; }
+.tiny-lab .tl-guide { margin-top: 10px; font-size: 13px; line-height: 1.35; }
+.tiny-lab .tl-guide > summary { display: inline-block; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.tiny-lab.tl-touch .tl-guide > summary { padding: 10px 0; }
+.tiny-lab .tl-guide-q { margin: 8px 0; font-weight: 700; }
+.tiny-lab .tl-guide-list, .tiny-lab .tl-guide-rules { margin: 0; padding: 0; list-style: none; }
+.tiny-lab .tl-guide-list li { display: grid; grid-template-columns: 26px 72px minmax(0, 1fr); gap: 8px; align-items: baseline; padding: 4px 0; margin: 0; }
+.tiny-lab .tl-guide-n { border-radius: 6px; color: #fff; text-align: center; line-height: 20px; font-variant-numeric: tabular-nums; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.35); }
+.tiny-lab .tl-guide-rules { margin-top: 10px; }
+.tiny-lab .tl-guide-rules li { margin: 0 0 6px; padding-left: 12px; text-indent: -12px; }
+.tiny-lab .tl-guide-rules li::before { content: '• '; }
+/* The day's Shortcut checks: calories as Cal AI shows them, a ring that turns green once hit; the streak, green or red. */
+.tiny-lab .tl-checks { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 2px; }
+.tiny-lab .tl-cal { display: flex; align-items: center; gap: 10px; padding: 8px 14px 8px 8px; border-radius: 14px; background: rgba(51, 36, 26, 0.05); border: 1px solid rgba(51, 36, 26, 0.1); }
+.tiny-lab .tl-cal-ring { width: 46px; height: 46px; transform: rotate(-90deg); flex: none; }
+.tiny-lab .tl-cal-ring circle { fill: none; stroke-width: 5; stroke-linecap: round; }
+.tiny-lab .tl-cal-track { stroke: rgba(51, 36, 26, 0.12); }
+.tiny-lab .tl-cal-fill { stroke: #33241a; }
+.tiny-lab .tl-cal-hit .tl-cal-fill { stroke: hsl(120 45% 38%); }
+.tiny-lab .tl-cal-over .tl-cal-fill { stroke: hsl(4 58% 44%); }
+.tiny-lab .tl-cal-text { display: flex; flex-direction: column; line-height: 1.2; }
+.tiny-lab .tl-cal-num { font-size: 20px; font-variant-numeric: tabular-nums; }
+.tiny-lab .tl-cal-hit .tl-cal-num { color: hsl(120 45% 32%); }
+.tiny-lab .tl-cal-text .tl-quiet { font-size: 12px; font-style: normal; }
+.tiny-lab .tl-streak { display: flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 14px; color: #fff; font-weight: 600; }
+.tiny-lab .tl-streak-on { background: hsl(120 45% 38%); }
+.tiny-lab .tl-streak-off { background: hsl(4 58% 44%); }
+.tiny-lab .tl-streak-num { font-size: 20px; font-variant-numeric: tabular-nums; }
