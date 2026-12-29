@@ -557,7 +557,6 @@
 }
 .tiny-lab .tl-group-head h3 { margin: 0; font-size: 14px; font-weight: 700; color: var(--ink); }
 .tiny-lab .tl-group-due .tl-group-head h3 { color: var(--ink-red); }
-.tiny-lab .tl-group-head > .tl-ops { margin-left: auto; }
 .tiny-lab .tl-fold { box-sizing: border-box; padding: 7px 4px 6px; cursor: pointer; user-select: none; border-radius: 6px 6px 0 0; transition: background-color 0.12s; }
 .tiny-lab .tl-folded > .tl-fold { border-bottom-color: rgba(51, 36, 26, 0.1); }
 .tiny-lab .tl-fold:hover { background: #e9d8ae; }
@@ -567,7 +566,6 @@
 .tiny-lab .tl-fold-chev { flex: none; width: 0; height: 0; margin: 0 2px 0 1px; border-left: 6px solid currentColor; border-top: 4px solid transparent; border-bottom: 4px solid transparent; opacity: 0.6; transition: transform 0.12s; }
 .tiny-lab .tl-fold[aria-expanded="true"] > .tl-fold-chev { transform: rotate(90deg); }
 .tiny-lab .tl-fold-count { margin-left: auto; min-width: 12px; text-align: center; font-weight: 700; color: var(--ink); }
-.tiny-lab .tl-fold > .tl-ops + .tl-fold-count, .tiny-lab .tl-fold > .tl-sydops-age + .tl-fold-count { margin-left: 0; }
 .tiny-lab .tl-fold-count.tl-zero { font-weight: 400; opacity: 0.45; }
 .tiny-lab .tl-group-due .tl-fold-count { color: #fff; background: var(--ink-red); }
 .tiny-lab.tl-touch .tl-fold { min-height: 44px; }
@@ -586,7 +584,7 @@
 .tiny-lab .tl-tlink { display: inline; color: #7a3f12; text-decoration: underline; text-decoration-color: rgba(122, 63, 18, 0.45); text-underline-offset: 2px; }
 .tiny-lab .tl-tlink:hover { text-decoration-color: currentColor; }
 
-/* Small chips: unsorted, SydOps, prices in the shop */
+/* Small chips: unsorted, prices in the shop */
 .tiny-lab .tl-chip-s {
 	flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 4px;
 	height: 24px; padding: 0 10px; font-size: 12px; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums;
@@ -890,15 +888,6 @@ body.tiny-lab-app.is-mobile .workspace > .mod-root:has(.workspace-leaf.mod-activ
 	background-color: #2d1c11;
 }
 
-/* SydOps: what the business panel is waiting on you for. Rows open SydOps; no box to tick. */
-.tiny-lab .tl-sydops-open, .tiny-lab .tl-sydops-x { text-align: left; background: none; border: 0; box-shadow: none; cursor: pointer; font: inherit; color: inherit; height: auto; padding: 0; }
-.tiny-lab .tl-sydops-open { flex: 1; min-width: 0; }
-.tiny-lab .tl-sydops-open:hover { text-decoration: underline; }
-.tiny-lab .tl-sydops-x { margin-left: 6px; padding: 0 4px; opacity: 0.55; }
-.tiny-lab .tl-sydops-x:hover { opacity: 1; color: #ff9b7a; }
-.tiny-lab .tl-sydops-row:hover { background: rgba(247, 233, 203, 0.08); }
-.tiny-lab .tl-sydops-age { margin-left: auto; font-size: 11px; opacity: 0.75; }
-.tiny-lab .tl-sydops-age.tl-late { color: #ff9b7a; opacity: 1; }
 /* Built-in chat (src/canvas/jobs-ui.ts). Merge into styles.css after the .tl-chat / .tl-bubble rules. */
 .tiny-lab .tl-chat-head { display: flex; align-items: center; gap: 8px; }
 .tiny-lab .tl-chat-head > .tl-chip-s { margin-left: auto; }
@@ -1162,13 +1151,13 @@ body.tiny-lab-app.is-popout-window .tiny-lab .tl-dock-row { padding-right: 168px
 /* ===== end To-do list: Back and rename ===== */
 
 /* ===== Task rows: the name gets the whole first line; date, points and buttons sit under it ===== */
-.tiny-lab .tl-trow, .tiny-lab .tl-sydops-row { display: flex; flex-wrap: wrap; align-items: flex-start; column-gap: 8px; row-gap: 3px; }
-.tiny-lab .tl-trow > *, .tiny-lab .tl-sydops-row > * { order: 4; }
-.tiny-lab .tl-trow > .tl-check, .tiny-lab .tl-sydops-row > .tl-check { order: 0; }
-.tiny-lab .tl-trow > .tl-trow-name, .tiny-lab .tl-trow > .tl-edit-box, .tiny-lab .tl-sydops-row > .tl-task-name { order: 1; flex: 1 1 0; min-width: 0; overflow-wrap: break-word; }
-.tiny-lab .tl-trow > .tl-edit, .tiny-lab .tl-trow > .tl-grip, .tiny-lab .tl-sydops-row > .tl-sydops-x { order: 2; }
-.tiny-lab .tl-trow::after, .tiny-lab .tl-sydops-row::after { content: ''; order: 3; flex-basis: 100%; height: 0; }
-.tiny-lab .tl-trow > .tl-trow-meta, .tiny-lab .tl-sydops-row > .tl-meta { margin-left: 24px; max-width: none; white-space: normal; }
+.tiny-lab .tl-trow { display: flex; flex-wrap: wrap; align-items: flex-start; column-gap: 8px; row-gap: 3px; }
+.tiny-lab .tl-trow > * { order: 4; }
+.tiny-lab .tl-trow > .tl-check { order: 0; }
+.tiny-lab .tl-trow > .tl-trow-name, .tiny-lab .tl-trow > .tl-edit-box { order: 1; flex: 1 1 0; min-width: 0; overflow-wrap: break-word; }
+.tiny-lab .tl-trow > .tl-edit, .tiny-lab .tl-trow > .tl-grip { order: 2; }
+.tiny-lab .tl-trow::after { content: ''; order: 3; flex-basis: 100%; height: 0; }
+.tiny-lab .tl-trow > .tl-trow-meta { margin-left: 24px; max-width: none; white-space: normal; }
 .tiny-lab .tl-trow > .tl-grip { align-self: center; height: 18px; margin: 0; }
 .tiny-lab .tl-trow > .tl-mine, .tiny-lab .tl-trow > .tl-claude, .tiny-lab .tl-trow > .tl-after { align-self: center; }
 .tiny-lab.tl-docked .tl-tasks { width: clamp(340px, 38%, 540px); }
