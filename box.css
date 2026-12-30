@@ -1,0 +1,65 @@
+/* The desk display. Sizes follow the short side of the screen, so a small phone stays readable from across a desk. */
+:root { --s: min(1vw, 0.62vh); --bg: #12100c; --text: #f7e9cb; --soft: #b9a583; --line: #3a2f22; --amber: #f5b13d; --red: #ff8369; --green: #9ccb6b; --blue: #8fc4e8; }
+@media (orientation: landscape) { :root { --s: min(0.56vw, 1vh); } }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; background: var(--bg); color: var(--text); overflow: hidden; font-family: system-ui, Roboto, sans-serif; -webkit-tap-highlight-color: transparent; user-select: none; }
+#box { height: 100dvh; }
+.page { height: 100%; display: grid; grid-template-rows: auto 1fr auto; gap: calc(var(--s) * 3); padding: max(calc(var(--s) * 5), env(safe-area-inset-top)) calc(var(--s) * 5.5) calc(var(--s) * 5); transition: transform 2s; }
+header { display: flex; justify-content: space-between; align-items: flex-end; }
+.clock { font: 500 calc(var(--s) * 17) / 0.9 Georgia, 'Noto Serif', serif; font-variant-numeric: lining-nums tabular-nums; letter-spacing: -0.02em; }
+.date { font-size: calc(var(--s) * 4.6); color: var(--soft); margin-top: calc(var(--s) * 2); }
+.right { text-align: right; }
+.count { font-size: calc(var(--s) * 5.4); font-weight: 600; }
+.offline { font-size: calc(var(--s) * 4.4); color: var(--red); }
+main { min-height: 0; display: flex; flex-direction: column; border-top: 2px solid var(--line); }
+.tasks { flex: 1; min-height: 0; overflow: hidden; list-style: none; }
+.tasks li { display: flex; align-items: baseline; justify-content: space-between; gap: calc(var(--s) * 3); padding: calc(var(--s) * 2.7) 0; border-bottom: 1px solid var(--line); font-size: calc(var(--s) * 6.6); line-height: 1.22; font-weight: 500; }
+.name { min-width: 0; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+.due { flex: none; font-size: calc(var(--s) * 4.8); font-weight: 600; color: var(--soft); }
+.due.today { color: var(--amber); }
+.due.late { color: var(--red); }
+.tasks .clear { color: var(--green); border: 0; }
+.turn li { animation: rise 0.6s cubic-bezier(0.2, 0.8, 0.3, 1) backwards; }
+.turn li:nth-child(2) { animation-delay: 0.06s; } .turn li:nth-child(3) { animation-delay: 0.12s; } .turn li:nth-child(n + 4) { animation-delay: 0.18s; }
+@keyframes rise { from { opacity: 0; transform: translateY(calc(var(--s) * 5)); } }
+.dots { font-size: calc(var(--s) * 4.2); color: var(--soft); padding-top: calc(var(--s) * 1.5); }
+.dots:empty { display: none; }
+.feed { list-style: none; font-size: calc(var(--s) * 4.6); display: grid; gap: calc(var(--s) * 1.8); }
+.feed li { display: flex; gap: calc(var(--s) * 2); white-space: nowrap; }
+.feed b { font-weight: 600; }
+.feed .what { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.feed time { color: var(--soft); }
+.new b, .new i { color: var(--amber); } .done b, .done i { color: var(--green); } .claude b, .claude i { color: var(--blue); } .gone b, .gone i { color: var(--soft); }
+
+/* An update takes over the whole screen as a sheet of the lab's paper. */
+.news { position: fixed; inset: 0; display: grid; transform: translateY(102%); visibility: hidden; transition: transform 0.55s cubic-bezier(0.2, 0.8, 0.3, 1), visibility 0s 0.55s; background: #ecdcb4; color: #33241a; }
+.news.on { transform: none; visibility: visible; transition-delay: 0s; }
+.card { align-self: center; padding: calc(var(--s) * 8); overflow: hidden; }
+.card b { display: block; font: 600 calc(var(--s) * 8) / 1.1 Georgia, 'Noto Serif', serif; margin-bottom: calc(var(--s) * 4); }
+.card p { font-size: calc(var(--s) * 11.5); line-height: 1.14; font-weight: 600; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 6; overflow: hidden; }
+.card.new b { color: #8a4b00; } .card.done b { color: #3b6417; } .card.claude b { color: #1d5377; } .card.gone b { color: #6f5a40; }
+.card.many p { font-size: calc(var(--s) * 6.8); -webkit-line-clamp: 2; margin-top: calc(var(--s) * 3.5); }
+.card.many i { display: block; font-style: normal; font-size: calc(var(--s) * 4.8); color: #6f5a40; }
+
+.dark { position: fixed; inset: 0; background: #000; opacity: 0; pointer-events: none; transition: opacity 0.5s; }
+.rest .dark { opacity: 1; }
+.wait { height: 100%; display: grid; place-items: center; font-size: 22px; color: var(--soft); text-align: center; padding: 24px; }
+.setup { max-width: 420px; margin: auto; padding: 32px 22px; display: grid; gap: 16px; font-size: 19px; line-height: 1.4; }
+.setup h1 { font: 500 38px Georgia, 'Noto Serif', serif; }
+.setup input, .setup button { font: inherit; padding: 14px; border-radius: 8px; border: 1px solid var(--soft); background: #1d1912; color: var(--text); width: 100%; }
+.setup button { background: var(--amber); color: #201404; border: 0; font-weight: 600; }
+.setup .bad { color: var(--red); }
+
+/* Clamped text hides its overflow, so it needs room for the tails of g and y. */
+.name, .card p { padding-bottom: 0.14em; margin-bottom: -0.14em; }
+/* Sideways: the clock and the updates sit on the left, the tasks get the whole right side. */
+@media (orientation: landscape) {
+	.page { grid-template: auto 1fr / 36% 1fr; column-gap: calc(var(--s) * 6); }
+	header { flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: calc(var(--s) * 3); }
+	.right { text-align: left; }
+	main { grid-area: 1 / 2 / 3 / 3; border-top: 0; }
+	.feed { align-self: end; }
+	.feed li { flex-wrap: wrap; column-gap: calc(var(--s) * 2); row-gap: 0; }
+	.feed .what { flex: 1 0 100%; order: 3; }
+	.feed time { margin-left: auto; }
+}
