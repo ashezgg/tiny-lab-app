@@ -573,9 +573,13 @@
 .tiny-lab .tl-undo-text { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tiny-lab .tl-undo > .tl-pick-x { margin-left: 0; }
 .tiny-lab .tl-dd-undo { flex: none; height: 22px; padding: 0 8px; }
-.tiny-lab .tl-trow { display: flex; align-items: flex-start; gap: 9px; padding: 6px 5px; border-bottom: 1px solid rgba(51, 36, 26, 0.09); border-radius: 6px; cursor: pointer; transition: background-color 0.12s; }
+.tiny-lab .tl-trow { display: flex; align-items: flex-start; gap: 9px; padding: 6px 5px; border-bottom: 1px solid rgba(51, 36, 26, 0.09); border-radius: 6px; cursor: default; transition: background-color 0.12s; }
 .tiny-lab .tl-trow:hover { background: rgba(51, 36, 26, 0.06); }
 .tiny-lab .tl-trow .tl-check { margin-top: 0.2em; }
+/* Only the box ticks, so it takes clicks a little outside its edge too. */
+.tiny-lab .tl-trow .tl-check { position: relative; }
+.tiny-lab .tl-trow input.tl-check::before { content: ''; position: absolute; inset: -8px; }
+.tiny-lab.tl-touch .tl-trow input.tl-check::before { inset: -13px; }
 .tiny-lab .tl-trow-name { flex: 1 1 0; min-width: 0; line-height: 1.35; overflow-wrap: anywhere; }
 .tiny-lab .tl-trow-meta { flex: none; max-width: 45%; padding-top: 0.1em; font-size: 12px; color: var(--ink-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
 .tiny-lab .tl-late .tl-trow-meta { color: var(--ink-red); }
