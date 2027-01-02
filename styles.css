@@ -697,6 +697,27 @@
 .tiny-lab .tl-mine { flex: none; align-self: center; font: inherit; font-size: 11px; line-height: 1; padding: 3px 7px; border-radius: 999px; border: 1px solid rgba(51, 36, 26, 0.25); background: transparent; color: rgba(51, 36, 26, 0.45); cursor: pointer; }
 .tiny-lab .tl-mine-new { font-size: 12px; padding: 0 10px; align-self: stretch; border-radius: 10px; }
 .tiny-lab .tl-mine.tl-on { background: #7a4a2a; border-color: #7a4a2a; color: #fbeccd; }
+/* The calendar button: a day for a task that can't be done yet. The date box lies over it, unseen, so a tap anywhere opens it. */
+.tiny-lab .tl-when { position: relative; flex: none; align-self: stretch; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-width: 34px; padding: 0 8px; font-size: 12px; line-height: 1; white-space: nowrap; border-radius: 10px; border: 1px solid rgba(51, 36, 26, 0.25); color: rgba(51, 36, 26, 0.6); cursor: pointer; }
+.tiny-lab .tl-when-icon { flex: none; width: 15px; height: 15px; background: currentColor; -webkit-mask: var(--tl-cal) center / contain no-repeat; mask: var(--tl-cal) center / contain no-repeat; --tl-cal: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round'%3E%3Crect x='1.8' y='3' width='12.4' height='11.2' rx='2'/%3E%3Cpath d='M1.8 6.6h12.4M5 1.4v3M11 1.4v3'/%3E%3C/svg%3E"); }
+.tiny-lab .tl-when-day:empty { display: none; }
+.tiny-lab .tl-when .tl-when-input { position: absolute; inset: 0; width: 100%; height: 100%; min-width: 0; margin: 0; padding: 0; border: 0; opacity: 0; cursor: pointer; }
+.tiny-lab .tl-when:focus-within { outline: 2px solid #f2c14e; outline-offset: 1px; }
+.tiny-lab .tl-when.tl-on { background: #7a4a2a; border-color: #7a4a2a; color: #fbeccd; }
+.tiny-lab .tl-panel .tl-when { border-color: rgba(247, 233, 203, 0.3); color: rgba(247, 233, 203, 0.75); }
+.tiny-lab .tl-panel .tl-when.tl-on { background: #f2a51d; border-color: #f2a51d; color: #2a1a05; font-weight: 600; }
+/* On a row it is as quiet as the pencil and the cross beside it. */
+.tiny-lab .tl-trow .tl-when.tl-edit { align-self: center; min-width: 0; padding: 3px 6px; border-radius: 6px; border-color: transparent; }
+.tiny-lab .tl-trow:hover .tl-when.tl-edit, .tiny-lab .tl-trow .tl-when.tl-edit:focus-within { opacity: 1; }
+.tiny-lab.tl-touch .tl-trow .tl-when.tl-edit { min-width: 28px; min-height: 40px; padding: 0; }
+.tiny-lab .tl-editing .tl-when { display: none; }
+/* Scheduled: waiting, so quieter than the lists to be done. */
+.tiny-lab .tl-group-wait .tl-fold h3 { font-weight: 600; opacity: 0.8; }
+.tiny-lab .tl-group-wait .tl-fold-count { font-weight: 400; opacity: 0.7; }
+.tiny-lab .tl-trow.tl-srow { cursor: default; }
+.tiny-lab .tl-trow.tl-srow > .tl-trow-meta { flex: 1 1 0; margin-left: 0; align-self: center; }
+.tiny-lab .tl-srow > .tl-when { align-self: center; height: 26px; }
+.tiny-lab.tl-touch .tl-srow > .tl-when { height: 34px; }
 /* "→ Claude" in the add row: add the task and hand it over in one click. */
 .tiny-lab .tl-go { flex: none; align-self: stretch; font: inherit; font-size: 12px; font-weight: 600; line-height: 1; padding: 0 10px; border-radius: 10px; border: 1px solid #b5651d; background: #d9822b; color: #fff8ea; cursor: pointer; white-space: nowrap; }
 .tiny-lab .tl-go:hover:not(:disabled) { background: #c47220; }
