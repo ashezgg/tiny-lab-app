@@ -37,15 +37,14 @@ header { display: flex; justify-content: space-between; align-items: flex-end; }
 
 footer { display: flex; flex-direction: column; min-height: 0; border-top: var(--u) dashed var(--line); padding-top: calc(var(--u) * 4); }
 .head { display: flex; justify-content: space-between; color: var(--soft); margin-bottom: calc(var(--u) * 2); }
-.tasks { flex: 1; min-height: 0; overflow: hidden; }
-.tasks li { display: flex; justify-content: space-between; gap: calc(var(--u) * 4); font-size: var(--mid); line-height: 1.2; padding: calc(var(--u) * 1.5) 0; }
+.tasks { flex: 1; min-height: 0; position: relative; overflow: hidden auto; overscroll-behavior: contain; touch-action: pan-y; scrollbar-width: none; }
+.tasks::-webkit-scrollbar { display: none; }
+.tasks li { display: flex; justify-content: space-between; gap: calc(var(--u) * 4); font-size: var(--mid); line-height: 1.2; padding: calc(var(--u) * 4) 0; border-bottom: var(--u) solid #4a4270; }
+.tasks li:last-child { border-bottom: 0; }
 .name { min-width: 0; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 .due { flex: none; color: var(--soft); }
 .due.today { color: var(--amber); } .due.late { color: var(--red); }
 .tasks .clear { color: var(--green); }
-.turn li { animation: arrive 0.4s steps(4) backwards; }
-.turn li:nth-child(2) { animation-delay: 0.1s; } .turn li:nth-child(n + 3) { animation-delay: 0.2s; }
-@keyframes arrive { from { opacity: 0; transform: translateX(calc(var(--u) * 8)); } }
 
 .hours { font: inherit; color: var(--soft); background: none; border: 0; border-bottom: var(--u) dashed var(--line); padding: calc(var(--u) * 2) 0 var(--u); }
 .sheet { position: fixed; inset: 0; background: var(--bg); overflow: auto; }
