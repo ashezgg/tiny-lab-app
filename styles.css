@@ -556,7 +556,6 @@
 	background: #efe1bd; border-bottom: 1px solid rgba(51, 36, 26, 0.2);
 }
 .tiny-lab .tl-group-head h3 { margin: 0; font-size: 14px; font-weight: 700; color: var(--ink); }
-.tiny-lab .tl-group-due .tl-group-head h3 { color: var(--ink-red); }
 .tiny-lab .tl-fold { box-sizing: border-box; padding: 7px 4px 6px; cursor: pointer; user-select: none; border-radius: 6px 6px 0 0; transition: background-color 0.12s; }
 .tiny-lab .tl-folded > .tl-fold { border-bottom-color: rgba(51, 36, 26, 0.1); }
 .tiny-lab .tl-fold:hover { background: #e9d8ae; }
@@ -567,7 +566,6 @@
 .tiny-lab .tl-fold[aria-expanded="true"] > .tl-fold-chev { transform: rotate(90deg); }
 .tiny-lab .tl-fold-count { margin-left: auto; min-width: 12px; text-align: center; font-weight: 700; color: var(--ink); }
 .tiny-lab .tl-fold-count.tl-zero { font-weight: 400; opacity: 0.45; }
-.tiny-lab .tl-group-due .tl-fold-count { color: #fff; background: var(--ink-red); }
 .tiny-lab.tl-touch .tl-fold { min-height: 44px; }
 @media (prefers-reduced-motion: reduce) { .tiny-lab .tl-fold, .tiny-lab .tl-fold-chev { transition: none; } }
 /* The task ticked last has left the list: one line on top to take it back. */
@@ -756,7 +754,7 @@
 /* Light ink on the dark glass */
 .tiny-lab .tl-panel .tl-box-count { color: #ecd6b0; background: rgba(247, 233, 203, 0.14); }
 .tiny-lab .tl-panel .tl-quiet, .tiny-lab .tl-panel .tl-meta, .tiny-lab .tl-panel .tl-trow-meta { color: #e2c9a0; }
-.tiny-lab .tl-panel .tl-late, .tiny-lab .tl-panel .tl-late .tl-trow-meta, .tiny-lab .tl-panel .tl-group-due .tl-group-head h3 { color: #ffab8f; }
+.tiny-lab .tl-panel .tl-late, .tiny-lab .tl-panel .tl-late .tl-trow-meta { color: #ffab8f; }
 .tiny-lab .tl-panel .tl-new { color: var(--wood-text); background: rgba(20, 12, 8, 0.35); border-color: rgba(247, 233, 203, 0.28); }
 .tiny-lab .tl-panel .tl-new::placeholder { color: #d4bc94; }
 .tiny-lab .tl-panel .tl-new:focus { background: rgba(20, 12, 8, 0.5); border-color: rgba(247, 233, 203, 0.5); }
@@ -765,7 +763,6 @@
 .tiny-lab .tl-panel .tl-fold:hover { background: rgba(72, 48, 30, 0.96); }
 .tiny-lab .tl-panel .tl-fold:focus-visible { outline-color: #f2c14e; }
 .tiny-lab .tl-panel .tl-fold-count { color: var(--wood-text); }
-.tiny-lab .tl-panel .tl-group-due .tl-fold-count { color: #2b1b11; background: #ffab8f; }
 .tiny-lab .tl-panel .tl-undo { color: var(--wood-text); background: rgba(247, 233, 203, 0.12); }
 .tiny-lab .tl-panel .tl-group-head h3, .tiny-lab .tl-panel .tl-sub-head h3 { color: var(--wood-text); }
 .tiny-lab .tl-panel .tl-trow { border-bottom-color: rgba(247, 233, 203, 0.08); }
@@ -808,11 +805,6 @@
 
 /* Steps in order: what waits on earlier steps sits below, dimmed, saying what it waits on. */
 .tiny-lab .tl-trow { flex-wrap: wrap; }
-.tiny-lab .tl-after { order: 9; flex: 1 1 100%; margin: -2px 0 0 calc(1em + 9px); font-size: 12px; font-style: italic; color: #e2c9a0; overflow-wrap: anywhere; }
-.tiny-lab .tl-waiting .tl-trow-name, .tiny-lab .tl-waiting .tl-trow-meta { opacity: 0.62; }
-.tiny-lab .tl-wait-head { margin: 8px 0 2px; font-size: 11px; font-weight: 700; letter-spacing: 0.02em; color: #e2c9a0; opacity: 0.85; }
-.tiny-lab .tl-step-missing { align-items: center; border: 1px dashed rgba(247, 233, 203, 0.3); border-bottom-style: dashed; margin: 2px 0; }
-.tiny-lab .tl-step-missing .tl-trow-name { font-style: italic; }
 /* ===== App mode (obsidian://tiny-lab) =====
    body.tiny-lab-app is set by main.ts on the window Tiny Lab has to itself:
    the laptop's pop-out window, or the phone's main window. */
@@ -1180,7 +1172,7 @@ body.tiny-lab-app.is-popout-window .tiny-lab .tl-dock-row { padding-right: 168px
 .tiny-lab .tl-trow::after { content: ''; order: 3; flex-basis: 100%; height: 0; }
 .tiny-lab .tl-trow > .tl-trow-meta { margin-left: 24px; max-width: none; white-space: normal; }
 .tiny-lab .tl-trow > .tl-grip { align-self: center; height: 18px; margin: 0; }
-.tiny-lab .tl-trow > .tl-mine, .tiny-lab .tl-trow > .tl-claude, .tiny-lab .tl-trow > .tl-after { align-self: center; }
+.tiny-lab .tl-trow > .tl-mine, .tiny-lab .tl-trow > .tl-claude { align-self: center; }
 .tiny-lab.tl-docked .tl-tasks { width: clamp(340px, 38%, 540px); }
 .tiny-lab .tl-tasks { width: clamp(340px, 40%, 540px); }
 
